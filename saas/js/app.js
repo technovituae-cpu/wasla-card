@@ -1,6 +1,6 @@
 // Wasla dashboard: sign-in, onboarding, card editor, scanner, leads, team, events, settings.
-import { cardLink, joinLink, appLink, BASE, sb, FN, photoUrl, h, $, $$, toast, waLink, digits, qrSvg, qrPng, download, leadVcard, parseCard, loadImg, canvasOf, toBlob, composePortrait, cropPortrait } from "./lib.js?v=4";
-import { SUPABASE_ANON_KEY } from "./config.js?v=4";
+import { cardLink, joinLink, appLink, BASE, sb, FN, photoUrl, h, $, $$, toast, waLink, digits, qrSvg, qrPng, download, leadVcard, parseCard, loadImg, canvasOf, toBlob, composePortrait, cropPortrait } from "./lib.js?v=5";
+import { SUPABASE_ANON_KEY } from "./config.js?v=5";
 
 const S = { user: null, org: null, role: "member", card: null, settings: null, events: [], fx: {} };
 const isAdmin = () => S.role === "owner" || S.role === "admin";
@@ -193,7 +193,8 @@ function shareSheet() {
 // ---------------------------------------------------------------- my card editor
 async function cardView(v) {
   const c = S.card; if (!c) return v.replaceChildren(h("p", {}, "No card yet."));
-  const frame = h("iframe", { src: cardUrl() + (cardUrl().includes("?") ? "&" : "?") + "preview=1", title: "Card preview" });
+  const frame = h("iframe", { src: cardUrl() + (cardUrl().includes("?") ? "&" : "?") + "preview=" + Date.now(), title: "Card preview" });
+  const previewBox = h("div", { class: "preview" }, h("div", { class: "sec", style: { marginBottom: "8px" } }, "Live preview"), frame);
   const inp = (k, label, extra = {}) => h("label", { class: "f" }, label, h(extra.textarea ? "textarea" : "input", { name: k, value: extra.textarea ? null : c[k] ?? "", rows: extra.textarea ? 3 : null, ...extra.attrs }, extra.textarea ? c[k] ?? "" : null));
   const photoBox = h("div", { class: "ph" }, c.photo_path ? h("img", { src: photoUrl(c.photo_path, Date.now()), alt: "" }) : h("div", { class: "empty" }, initials(c.first_name, c.last_name)));
   const file = h("input", { type: "file", accept: "image/*", hidden: true, onchange: (e) => e.target.files[0] && uploadPhoto(e.target.files[0]) });
@@ -266,8 +267,11 @@ async function cardView(v) {
   v.replaceChildren(header("My card", cardUrl(), switcher, h("button", { class: "btn soft sm", onclick: newCard }, "New card"), h("button", { class: "btn outline sm", onclick: shareSheet }, "Share"),
       S.cards.length > 1 ? h("button", { class: "btn danger sm", onclick: async () => { if (!confirm(`Delete the card /${c.slug}? Its link and QR stop working. Contacts you collected stay.`)) return;
         const { error } = await sb.from("cards").delete().eq("id", c.id); if (error) return toast(errMsg(error)); S.cards = S.cards.filter((x) => x.id !== c.id); selectCard(S.cards[0].id); } }, "Delete") : null),
-    h("div", { style: { display: "grid", gridTemplateColumns: "minmax(0,1fr) 380px", gap: "20px" }, class: "cardgrid" }, f, h("div", { class: "preview" }, frame)));
-  if (matchMedia("(max-width:860px)").matches) $(".cardgrid", v).style.gridTemplateColumns = "1fr";
+    h("div", { style: { display: "grid", gridTemplateColumns: "minmax(0,1fr) 380px", gap: "20px", alignItems: "start" }, class: "cardgrid" }, f, previewBox));
+  const placePreview = () => { const narrow = matchMedia("(max-width:1100px)").matches; const g = $(".cardgrid", v); if (!g) return;
+    g.style.gridTemplateColumns = narrow ? "1fr" : "minmax(0,1fr) 380px"; previewBox.classList.toggle("inline", narrow);
+    if (narrow) stylePanel.after(previewBox); else g.append(previewBox); };
+  placePreview(); matchMedia("(max-width:1100px)").addEventListener("change", placePreview);
 }
 
 function selectCard(id) {
