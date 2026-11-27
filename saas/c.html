@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="utf-8">
+<script>(function(){var p=location.pathname,i=p.search(/\/(c|join)\/[^/]*$/);var b=i>=0?p.slice(0,i+1):(p==="/app"?"/":p.replace(/[^/]*$/,""));document.write('<base href="'+b+'">')})()</script>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Digital card · Wasla</title>
+<meta name="theme-color" content="#fbf8f4">
+<link rel="icon" href="assets/favicon.png">
+<link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@300;400;500;600&family=Readex+Pro:wght@300;400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/wasla.css">
+<style>
+body{padding:calc(14px + env(safe-area-inset-top)) 0 calc(28px + env(safe-area-inset-bottom))}
+.wrap{max-width:440px;margin:0 auto;padding:0 18px;display:flex;flex-direction:column;gap:14px}
+.top{display:flex;justify-content:space-between;align-items:center;min-height:40px;gap:10px}
+.top img{max-height:28px;max-width:160px;object-fit:contain}
+.top .org{font-weight:600;font-size:15px}
+.pill{height:38px;padding:0 15px;border-radius:999px;border:1px solid var(--sage-l);background:#fff;font-size:13px;font-weight:500}
+.card{background:#fff;border-radius:40px;padding:12px;box-shadow:0 18px 40px rgba(31,36,33,.10)}
+.photo{position:relative;height:min(108vw,430px);border-radius:30px;overflow:hidden;background:var(--panel)}
+.photo img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.photo .ini{position:absolute;inset:0;display:grid;place-items:center;font-size:84px;font-weight:300;color:var(--sage)}
+.head{position:absolute;top:24px;left:0;right:0;text-align:center;padding:0 16px}
+.name{font-weight:400;font-size:32px;letter-spacing:-1.2px;line-height:1.05}
+html[lang=ar] .name{letter-spacing:0;font-weight:500;font-size:30px;line-height:1.3}
+.status{display:inline-flex;align-items:center;gap:7px;margin-top:8px;font-size:14px;color:#3f4541}
+.status i{width:8px;height:8px;border-radius:50%;background:var(--sage);box-shadow:0 0 0 4px rgba(101,113,102,.18)}
+.meta{display:flex;align-items:center;gap:10px;padding:14px 6px 4px}
+.meta .t{flex:1;min-width:0}.meta .t b{display:block;font-size:15px;font-weight:500}.meta .t span{font-size:13px;color:var(--muted)}
+/* full-photo layout */
+body.full{padding:0;background:#1f2421}
+body.full .wrap{max-width:none;padding:0}
+body.full .card{border-radius:0;padding:0;box-shadow:none;background:none}
+body.full .photo{height:100svh;min-height:640px;border-radius:0}
+body.full .photo:after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(31,36,33,0) 40%,rgba(31,36,33,.6) 64%,rgba(31,36,33,.93) 100%)}
+body.full .head{top:auto;bottom:210px;text-align:left;color:#fff;z-index:2;padding:0 24px;max-width:480px}
+body.full .name{font-size:40px}
+body.full .status{color:#e9ece6} body.full .status i{background:#daebe3}
+body.full .meta{position:absolute;left:0;right:0;bottom:116px;z-index:2;color:#fff;padding:0 24px;max-width:480px}
+body.full .meta .t span{color:#daebe3}
+body.full .meta .btn{background:#fff;color:var(--ink)}
+body.full .rest{position:relative;margin-top:-100px;z-index:3;padding:0 18px 28px;max-width:480px}
+body.full .row .outline{border-color:#fff;color:#fff}
+body.full .topbar{position:absolute;top:calc(14px + env(safe-area-inset-top));left:18px;right:18px;z-index:4}
+body.full .topbar .pill{background:rgba(255,255,255,.7);border:0}
+body.full footer{color:#b7beb6} body.full footer b{color:#fff}
+.rest{display:flex;flex-direction:column;gap:14px}
+.row{display:flex;gap:10px;align-items:center}.row .outline{flex:1}
+.ic{width:52px;height:52px;flex:none;border-radius:50%;display:grid;place-items:center}.ic svg{width:22px;height:22px}
+.guide{display:flex;align-items:center;justify-content:space-between;gap:10px;background:var(--mint);border-radius:24px;padding:15px 18px;font-size:14px}
+.wallet{display:flex;align-items:center;justify-content:center;gap:10px;height:50px;border-radius:14px;background:#000;color:#fff;font-weight:500;font-size:15px}
+.sheet{background:#fff;border-radius:32px;padding:20px;display:none;flex-direction:column;gap:12px;box-shadow:0 10px 30px rgba(31,36,33,.08)}
+.sheet.on{display:flex}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}.two>*{min-width:0}
+.chips{display:flex;flex-wrap:wrap;gap:7px}
+.ch{position:relative}.ch input{position:absolute;inset:0;opacity:0}
+.ch span{display:inline-block;border:1px solid var(--line);border-radius:999px;padding:7px 12px;font-size:13px;background:#fff}
+.ch input:checked+span{background:var(--ink);border-color:var(--ink);color:#fff}
+.consent{display:flex;gap:9px;align-items:flex-start;font-size:13px;color:var(--muted)}.consent input{width:20px;height:20px;flex:none;margin-top:1px}
+.err{color:var(--bad);font-size:13px}
+footer{text-align:center;font-size:12px;color:var(--muted);padding:6px 0}footer b{font-weight:600;color:var(--ink)}
+.qrfab{position:fixed;right:18px;bottom:calc(18px + env(safe-area-inset-bottom));width:56px;height:56px;border-radius:50%;background:var(--ink);color:#fff;display:grid;place-items:center;box-shadow:0 10px 24px rgba(31,36,33,.3);z-index:20}
+body.full .qrfab{background:#fff;color:var(--ink)}
+html[dir=rtl] .qrfab{right:auto;left:18px}.qrfab svg{width:24px;height:24px}
+.ov{position:fixed;inset:0;z-index:50;background:rgba(251,248,244,.97);display:none;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:24px;text-align:center}
+.ov.on{display:flex}.ov .box{background:#fff;border-radius:32px;padding:22px;width:min(78vw,320px);aspect-ratio:1;box-shadow:0 18px 40px rgba(31,36,33,.12)}.ov .box svg{width:100%;height:100%}
+.ov .x{position:absolute;top:calc(16px + env(safe-area-inset-top));right:16px;width:46px;height:46px;border-radius:50%;background:#fff;border:1px solid var(--line);font-size:20px}
+.center{min-height:80vh;display:grid;place-items:center;text-align:center;padding:24px}
+</style>
+</head>
+<body>
+<div id="root" class="center"><span class="spin"></span></div>
+<script src="js/qrcode.js"></script>
+<script type="module">
+import { cardLink, sb, FN, photoUrl, h, $, $$, toast, waLink, digits, qrSvg, qrPng, download } from "./js/lib.js";
+
+const slug = (location.pathname.split("/c/")[1] || new URLSearchParams(location.search).get("s") || "").split("/")[0].toLowerCase();
+const here = cardLink(slug);
+const T = {
+  en: { save: "+ Save contact", swap: "Swap details", partner: "", swapH: "Send me your details", swapP: "No paper card needed — I'll follow up after we meet.",
+    name: "Your name", company: "Company", role: "Job title", phone: "Mobile / WhatsApp", email: "Email", ints: "Interested in", note: "Anything else?",
+    consent: "I agree to be contacted about what we discussed.", send: "Send my details", sending: "Sending…", err: "Please add your name and a phone number or email, and tick the box.",
+    sentH: "Thank you!", sentP: "Your details are with me. I'll be in touch soon.", alsoWa: "Also say hi on WhatsApp", wallet: "Add to Apple Wallet",
+    qrH: "Scan to save my contact", qrP: "Point a phone camera at the code to open this card.", share: "Share link", saveQr: "Save QR", copied: "Link copied",
+    made: "Made with", notFound: "This card isn't available.", get: "Get it →" },
+  ar: { save: "+ احفظ الرقم", swap: "تبادل البيانات", swapH: "أرسل لي بياناتك", swapP: "بدون بطاقة ورقية — سأتواصل معك بعد لقائنا.",
+    name: "الاسم", company: "الشركة", role: "المسمى الوظيفي", phone: "الجوال / واتساب", email: "البريد الإلكتروني", ints: "مهتم بـ", note: "ملاحظات",
+    consent: "أوافق على التواصل معي بخصوص ما ناقشناه.", send: "أرسل بياناتي", sending: "جارٍ الإرسال…", err: "يرجى كتابة الاسم والجوال أو البريد، والموافقة.",
+    sentH: "شكراً لك!", sentP: "وصلتني بياناتك وسأتواصل معك قريباً.", alsoWa: "قل مرحباً على واتساب أيضاً", wallet: "أضف إلى Apple Wallet",
+    qrH: "امسح لحفظ رقمي", qrP: "وجّه كاميرا الجوال نحو الرمز لفتح البطاقة.", share: "مشاركة", saveQr: "حفظ الرمز", copied: "تم نسخ الرابط",
+    made: "صُنع بـ", notFound: "هذه البطاقة غير متاحة.", get: "حمّله ←" },
+};
+const INTS = { en: ["Our services", "Partnership", "Pricing", "A demo", "Careers"], ar: ["خدماتكم", "شراكة", "الأسعار", "عرض توضيحي", "الوظائف"] };
+let lang = "en"; try { lang = localStorage.getItem("wl-lang") || ((navigator.language || "").startsWith("ar") ? "ar" : "en"); } catch (e) {}
+let C, walletOk = false;
+
+const icons = {
+  wa: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm4.5 12.1c-.2-.1-1.5-.7-1.7-.8-.2-.1-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.2-.4.3-.4.8-1.3.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.8 11.9 11.9 0 0 0 4.6 4c1.7.7 2.4.8 3.2.7.5-.1 1.5-.6 1.8-1.2.2-.6.2-1.1.1-1.2l-.5-.3z"/></svg>',
+  mail: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="16" rx="3"/><path d="m22 7-10 6L2 7"/></svg>',
+  li: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M20.4 20.5h-3.6v-5.6c0-1.3 0-3-1.8-3s-2.1 1.4-2.1 2.9v5.7H9.3V9h3.4v1.6c.5-.9 1.6-1.8 3.4-1.8 3.6 0 4.3 2.4 4.3 5.5v6.2zM5.3 7.4a2.1 2.1 0 1 1 0-4.2 2.1 2.1 0 0 1 0 4.2zM7.1 20.5H3.5V9h3.6v11.5z"/></svg>',
+  call: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1 1 .4 1.9.7 2.8a2 2 0 0 1-.5 2.1L8 9.9a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.8.7a2 2 0 0 1 1.7 2z"/></svg>',
+  qr: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><path d="M14 14h3v3h-3zM20 14v.01M14 20h.01M17 17h3v4"/></svg>',
+  apple: '<svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor"><path d="M16.4 12.6c0-2.5 2-3.6 2.1-3.7a4.6 4.6 0 0 0-3.6-1.9c-1.5-.2-3 .9-3.7.9-.8 0-2-.9-3.2-.8A4.8 4.8 0 0 0 4 9.6c-1.7 3-.4 7.4 1.2 9.8.8 1.2 1.8 2.5 3 2.4 1.2 0 1.7-.8 3.1-.8s1.9.8 3.2.8c1.3 0 2.1-1.2 2.9-2.4a10 10 0 0 0 1.3-2.7 4.2 4.2 0 0 1-2.3-4.1zM14 5.3A4.3 4.3 0 0 0 15 2a4.4 4.4 0 0 0-2.9 1.5 4.1 4.1 0 0 0-1 3.1A3.6 3.6 0 0 0 14 5.3z"/></svg>',
+};
+
+function render() {
+  const t = T[lang], ar = lang === "ar";
+  document.documentElement.lang = lang; document.documentElement.dir = ar ? "rtl" : "ltr";
+  document.body.classList.toggle("full", C.layout === "full");
+  const nameLines = ar && C.name_ar ? [C.name_ar] : [C.first_name, C.last_name].filter(Boolean);
+  const nm = h("div", { class: "name" }); nameLines.forEach((p, i) => { if (i) nm.append(h("br")); nm.append(p); });
+  const status = (ar && C.status_line_ar) || C.status_line || (C.event ? `${ar ? "في" : "At"} ${C.event.name}` : "");
+  const photo = C.photo_path ? h("img", { src: photoUrl(C.photo_path, C._v), alt: "" }) : h("div", { class: "ini" }, ((C.first_name[0] || "") + (C.last_name[0] || "")).toUpperCase());
+  const subtitle = [ar && C.company_ar ? C.company_ar : C.company].filter(Boolean).join("");
+  const logo = C.org_logo ? h("img", { src: photoUrl(C.org_logo), alt: C.org_name }) : h("span", { class: "org" }, C.org_name || "");
+  const langBtn = h("button", { class: "pill", type: "button", onclick: () => { lang = ar ? "en" : "ar"; try { localStorage.setItem("wl-lang", lang); } catch (e) {} render(); } }, ar ? "English" : "العربية");
+  const icon = (key, href, bg, label, ext) => h("a", { class: "ic", href, style: { background: bg }, "aria-label": label, target: ext ? "_blank" : null, rel: ext ? "noopener" : null, html: icons[key] });
+
+  const swapSheet = buildSwap(t);
+  const root = $("#root"); root.className = ""; root.replaceChildren(
+    h("div", { class: "wrap" },
+      h("div", { class: "top topbar" }, logo, langBtn),
+      h("section", { class: "card" },
+        h("div", { class: "photo" }, photo, h("div", { class: "head" }, nm, status ? h("div", { class: "status" }, h("i"), h("span", {}, status)) : null)),
+        h("div", { class: "meta" }, h("div", { class: "t" }, h("b", {}, (ar && C.title_ar) || C.title), h("span", {}, subtitle)),
+          h("a", { class: "btn dark", href: `${FN("vcard")}?slug=${encodeURIComponent(C.slug)}&site=${encodeURIComponent(here)}` }, t.save))),
+      h("div", { class: "rest" },
+        h("div", { class: "row" },
+          h("button", { class: "btn outline", type: "button", onclick: () => { swapSheet.classList.toggle("on"); if (swapSheet.classList.contains("on")) setTimeout(() => swapSheet.scrollIntoView({ behavior: "smooth" }), 60); } }, t.swap),
+          C.whatsapp ? icon("wa", waLink(C.whatsapp), "var(--mint)", "WhatsApp", true) : C.phone ? icon("call", `tel:${C.phone.replace(/[^\d+]/g, "")}`, "var(--mint)", "Call") : null,
+          C.email ? icon("mail", `mailto:${C.email}`, "var(--sky-l)", "Email") : null,
+          C.linkedin ? icon("li", C.linkedin, "var(--cream)", "LinkedIn", true) : null),
+        swapSheet,
+        walletOk ? h("a", { class: "wallet", href: `${FN("wallet-pass")}?slug=${encodeURIComponent(C.slug)}&site=${encodeURIComponent(here)}`, html: icons.apple + `<span>${t.wallet}</span>` }) : null,
+        C.guide_url && /^https:\/\//.test(C.guide_url) ? h("a", { class: "guide", href: C.guide_url, target: "_blank", rel: "noopener" }, h("span", {}, C.guide_label || "Download"), h("span", {}, t.get)) : null,
+        (ar && C.bio_ar) || C.bio ? h("p", { class: "muted small", style: { padding: "0 6px" } }, (ar && C.bio_ar) || C.bio) : null,
+        C.plan === "free" || !C.plan ? h("footer", {}, t.made, " ", h("a", { href: "./" }, h("b", {}, "wasla"))) : null)),
+    h("button", { class: "qrfab", type: "button", "aria-label": "QR", onclick: openQR, html: icons.qr }),
+    buildQR(t));
+  document.title = `${C.first_name} ${C.last_name} · ${C.company || C.org_name || "Wasla"}`;
+}
+
+function buildSwap(t) {
+  const ints = INTS[lang].map((s, i) => h("label", { class: "ch" }, h("input", { type: "checkbox", value: INTS.en[i] }), h("span", {}, s)));
+  const err = h("div", { class: "err", hidden: true }, t.err);
+  const sendBtn = h("button", { class: "btn dark", type: "submit" }, t.send);
+  const f = h("form", { style: { display: "flex", flexDirection: "column", gap: "12px" } },
+    h("h2", { style: { fontSize: "22px" } }, t.swapH), h("p", { class: "muted small" }, t.swapP),
+    h("label", { class: "f" }, t.name, h("input", { name: "name", autocomplete: "name", required: true })),
+    h("div", { class: "two" }, h("label", { class: "f" }, t.company, h("input", { name: "company", autocomplete: "organization" })), h("label", { class: "f" }, t.role, h("input", { name: "role", autocomplete: "organization-title" }))),
+    h("label", { class: "f" }, t.phone, h("input", { name: "phone", type: "tel", inputmode: "tel", autocomplete: "tel", placeholder: "+971" })),
+    h("label", { class: "f" }, t.email, h("input", { name: "email", type: "email", inputmode: "email", autocomplete: "email" })),
+    h("div", {}, h("div", { class: "f small muted", style: { marginBottom: "7px" } }, t.ints), h("div", { class: "chips" }, ints)),
+    h("label", { class: "consent" }, h("input", { type: "checkbox", name: "consent" }), h("span", {}, t.consent)),
+    err, sendBtn);
+  const box = h("section", { class: "sheet" }, f);
+  f.addEventListener("submit", async (e) => {
+    e.preventDefault(); const fd = new FormData(f);
+    const p = { name: fd.get("name").trim(), company: fd.get("company").trim(), role: fd.get("role").trim(), phone: fd.get("phone").trim(), email: fd.get("email").trim(),
+      interests: $$("input[type=checkbox][value]", f).filter((i) => i.checked).map((i) => i.value), consent: !!fd.get("consent") };
+    if (!p.name || !(p.phone || p.email) || !p.consent) { err.hidden = false; return; }
+    err.hidden = true; sendBtn.disabled = true; sendBtn.textContent = t.sending;
+    const { error } = await sb.rpc("submit_swap", { p_slug: C.slug, p });
+    if (error) { sendBtn.disabled = false; sendBtn.textContent = t.send; toast(error.message === "rate_limited" ? "Please try again in a minute." : "Couldn't send — please try again."); return; }
+    const msg = `Hi ${C.first_name}, great meeting you! I'm ${p.name}${p.company ? " from " + p.company : ""}.`;
+    box.replaceChildren(h("div", { style: { textAlign: "center", padding: "8px 0", display: "grid", gap: "10px", justifyItems: "center" } },
+      h("div", { style: { width: "56px", height: "56px", borderRadius: "50%", background: "var(--mint)", display: "grid", placeItems: "center", fontSize: "24px" } }, "✓"),
+      h("h2", { style: { fontSize: "22px" } }, t.sentH), h("p", { class: "muted small" }, t.sentP),
+      C.whatsapp ? h("a", { class: "btn mint", href: waLink(C.whatsapp, msg), target: "_blank", rel: "noopener" }, t.alsoWa) : null));
+  });
+  return box;
+}
+
+function buildQR(t) {
+  return h("div", { class: "ov", id: "ov", role: "dialog", "aria-modal": "true" },
+    h("button", { class: "x", type: "button", "aria-label": "Close", onclick: () => $("#ov").classList.remove("on") }, "✕"),
+    h("h3", { style: { fontSize: "26px", fontWeight: "400" } }, t.qrH), h("div", { class: "box", id: "qrbox" }), h("p", { class: "muted small" }, t.qrP),
+    h("div", { class: "row", style: { width: "min(100%,340px)" } },
+      h("button", { class: "btn dark", style: { flex: 1 }, type: "button", onclick: async () => {
+        try { if (navigator.share) { await navigator.share({ title: document.title, url: here }); return; } } catch (e) { if (e.name === "AbortError") return; }
+        try { await navigator.clipboard.writeText(here); toast(t.copied); } catch (e) { toast(here); } } }, t.share),
+      h("button", { class: "btn outline", style: { flex: 1 }, type: "button", onclick: () => download(`${C.slug}-qr.png`, qrPng(here)) }, t.saveQr)));
+}
+function openQR() { $("#qrbox").innerHTML = qrSvg(here); $("#ov").classList.add("on"); sb.rpc("log_card_event", { p_slug: C.slug, p_kind: "qr" }); }
+
+(async () => {
+  const { data, error } = await sb.rpc("public_card", { p_slug: slug });
+  if (error || !data) { $("#root").replaceChildren(h("div", {}, h("h2", {}, T[lang].notFound), h("p", { class: "muted", style: { marginTop: "8px" } }, h("a", { href: "./" }, "wasla")))); return; }
+  C = data; C._v = Date.now() - (Date.now() % 600000);
+  try { walletOk = (await fetch(`${FN("wallet-pass")}?check=1`)).status === 204; } catch (e) {}
+  render(); if (location.hash === "#qr") openQR();
+  try { if (!new URLSearchParams(location.search).has("preview") && !sessionStorage.getItem("v:" + slug)) { sessionStorage.setItem("v:" + slug, 1); sb.rpc("log_card_event", { p_slug: slug, p_kind: "view" }); } } catch (e) {}
+})();
+</script>
+</body>
+</html>
