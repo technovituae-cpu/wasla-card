@@ -1,6 +1,6 @@
 // Wasla dashboard: sign-in, onboarding, card editor, scanner, leads, team, events, settings.
-import { cardLink, joinLink, appLink, BASE, sb, FN, photoUrl, h, $, $$, toast, waLink, digits, qrSvg, qrPng, download, leadVcard, parseCard, loadImg, canvasOf, toBlob, composePortrait, cropPortrait } from "./lib.js?v=3";
-import { SUPABASE_ANON_KEY } from "./config.js?v=3";
+import { cardLink, joinLink, appLink, BASE, sb, FN, photoUrl, h, $, $$, toast, waLink, digits, qrSvg, qrPng, download, leadVcard, parseCard, loadImg, canvasOf, toBlob, composePortrait, cropPortrait } from "./lib.js?v=4";
+import { SUPABASE_ANON_KEY } from "./config.js?v=4";
 
 const S = { user: null, org: null, role: "member", card: null, settings: null, events: [], fx: {} };
 const isAdmin = () => S.role === "owner" || S.role === "admin";
@@ -46,11 +46,12 @@ async function boot(session) {
   if (!mem?.length) return onboard();
   S.org = mem[0].orgs; S.role = mem[0].role;
   const [{ data: card }, { data: st }, { data: ev }] = await Promise.all([
-    sb.from("cards").select("*").eq("org_id", S.org.id).eq("user_id", S.user.id).maybeSingle(),
+    sb.from("cards").select("*").eq("org_id", S.org.id).eq("user_id", S.user.id).order("created_at"),
     sb.from("org_settings").select("*").eq("org_id", S.org.id).maybeSingle(),
     sb.from("events").select("*").eq("org_id", S.org.id).order("starts_on", { ascending: false }),
   ]);
-  S.card = card; S.settings = st || {}; S.events = ev || [];
+  S.cards = card || []; let pick = null; try { pick = localStorage.getItem("wl-card"); } catch {}
+  S.card = S.cards.find((c) => c.id === pick) || S.cards[0] || null; S.settings = st || {}; S.events = ev || [];
   sessionStorage.removeItem("wl-join");
   if (/\/join\/|[?&]join=/.test(location.pathname + location.search)) history.replaceState(null, "", appLink());
   checkFunctions();
@@ -199,8 +200,13 @@ async function cardView(v) {
   const enhance = h("input", { type: "checkbox", checked: true });
   const status = h("div", { class: "small muted" });
   const evSel = h("select", { name: "event_id" }, h("option", { value: "" }, "— none —"), S.events.filter((e) => e.active).map((e) => h("option", { value: e.id, selected: e.id === c.event_id }, e.name)));
-  const layout = h("select", { name: "layout" }, h("option", { value: "framed", selected: c.layout !== "full" }, "Framed portrait"), h("option", { value: "full", selected: c.layout === "full" }, "Full photo"));
+  const layout = { value: c.layout || "framed" };
+  const stylePanel = buildStylePanel(c, async (patch) => {
+    const { data, error } = await sb.from("cards").update(patch).eq("id", c.id).select().single(); if (error) return toast(errMsg(error));
+    Object.assign(c, data); S.card = c; layout.value = c.layout; frame.src = cardUrl() + (cardUrl().includes("?") ? "&" : "?") + "preview=" + Date.now();
+  });
   const f = h("form", { class: "form" },
+    stylePanel,
     h("div", { class: "panel form" }, h("div", { class: "sec" }, "Photo"),
       h("div", { class: "row", style: { alignItems: "flex-start", flexWrap: "nowrap" } }, photoBox,
         h("div", { class: "form", style: { flex: 1 } },
@@ -219,17 +225,17 @@ async function cardView(v) {
       h("div", { class: "two" }, inp("email", "Email", { attrs: { type: "email" } }), inp("website", "Website")),
       inp("linkedin", "LinkedIn URL"), inp("address", "Address")),
     h("div", { class: "panel form" }, h("div", { class: "sec" }, "Card"),
-      h("div", { class: "two" }, h("label", { class: "f" }, "Layout", layout), h("label", { class: "f" }, "Event", evSel)),
+      h("div", { class: "two" }, inp("label", "Card name (only you see it)", { attrs: { placeholder: "Business, Personal, GITEX…" } }), h("label", { class: "f" }, "Event", evSel)),
       h("div", { class: "two" }, inp("guide_label", "Download button text", { attrs: { placeholder: "Company profile (PDF)" } }), inp("guide_url", "Download link (https://…)"))),
     h("div", { class: "row", style: { position: "sticky", bottom: "80px", zIndex: 5 } }, h("button", { class: "btn dark", type: "submit" }, "Save changes"), h("a", { class: "btn outline", href: cardUrl(), target: "_blank", rel: "noopener" }, "Open card ↗")));
   f.onsubmit = async (e) => {
     e.preventDefault(); const fd = Object.fromEntries(new FormData(f));
-    const keys = ["first_name", "last_name", "name_ar", "title", "title_ar", "company", "company_ar", "phone", "whatsapp", "email", "website", "linkedin", "address", "bio", "status_line", "guide_label", "guide_url", "layout"];
+    const keys = ["label", "first_name", "last_name", "name_ar", "title", "title_ar", "company", "company_ar", "phone", "whatsapp", "email", "website", "linkedin", "address", "bio", "status_line", "guide_label", "guide_url"];
     const patch = Object.fromEntries(keys.map((k) => [k, (fd[k] ?? "").trim()])); patch.event_id = fd.event_id || null;
     if (patch.whatsapp === "" && patch.phone) patch.whatsapp = patch.phone;
     if (patch.guide_url && !/^https:\/\//.test(patch.guide_url)) return toast("The download link must start with https://");
     const { data, error } = await sb.from("cards").update(patch).eq("id", c.id).select().single();
-    if (error) return toast(errMsg(error)); S.card = data; toast("Saved"); frame.src = cardUrl() + (cardUrl().includes("?") ? "&" : "?") + "preview=" + Date.now();
+    if (error) return toast(errMsg(error)); Object.assign(c, data); S.card = c; toast("Saved"); frame.src = cardUrl() + (cardUrl().includes("?") ? "&" : "?") + "preview=" + Date.now();
   };
   async function uploadPhoto(fileObj) {
     try {
@@ -251,12 +257,60 @@ async function cardView(v) {
       for (const [p, b] of [[path, out.main], [path.replace(/\.jpg$/, ".vcf.jpg"), out.thumb]]) { const { error } = await sb.storage.from("photos").upload(p, b, { contentType: "image/jpeg", upsert: true }); if (error) throw error; }
       const old = c.photo_path; const { data, error } = await sb.from("cards").update({ photo_path: path }).eq("id", c.id).select().single(); if (error) throw error;
       if (old) sb.storage.from("photos").remove([old, old.replace(/\.(\w+)$/, ".vcf.jpg")]);
-      S.card = data; c.photo_path = path; photoBox.replaceChildren(h("img", { src: photoUrl(path), alt: "" })); status.textContent = "Photo updated ✓"; frame.src = cardUrl() + (cardUrl().includes("?") ? "&" : "?") + "preview=" + Date.now();
+      Object.assign(c, data); S.card = c; photoBox.replaceChildren(h("img", { src: photoUrl(path), alt: "" })); status.textContent = "Photo updated ✓"; frame.src = cardUrl() + (cardUrl().includes("?") ? "&" : "?") + "preview=" + Date.now();
     } catch (e) { status.textContent = ""; toast(errMsg(e)); }
   }
-  v.replaceChildren(header("My card", cardUrl(), h("button", { class: "btn outline sm", onclick: shareSheet }, "Share")),
+  const KIND = { business: "Business", personal: "Personal", event: "Event" };
+  const switcher = h("select", { style: { maxWidth: "240px" }, onchange: (e) => { if (e.target.value === "__new") { e.target.value = c.id; return newCard(); } selectCard(e.target.value); } },
+    S.cards.map((x) => h("option", { value: x.id, selected: x.id === c.id }, `${x.label || KIND[x.kind] || "Card"} · /${x.slug}`)), h("option", { value: "__new" }, "+ New card…"));
+  v.replaceChildren(header("My card", cardUrl(), switcher, h("button", { class: "btn soft sm", onclick: newCard }, "New card"), h("button", { class: "btn outline sm", onclick: shareSheet }, "Share"),
+      S.cards.length > 1 ? h("button", { class: "btn danger sm", onclick: async () => { if (!confirm(`Delete the card /${c.slug}? Its link and QR stop working. Contacts you collected stay.`)) return;
+        const { error } = await sb.from("cards").delete().eq("id", c.id); if (error) return toast(errMsg(error)); S.cards = S.cards.filter((x) => x.id !== c.id); selectCard(S.cards[0].id); } }, "Delete") : null),
     h("div", { style: { display: "grid", gridTemplateColumns: "minmax(0,1fr) 380px", gap: "20px" }, class: "cardgrid" }, f, h("div", { class: "preview" }, frame)));
   if (matchMedia("(max-width:860px)").matches) $(".cardgrid", v).style.gridTemplateColumns = "1fr";
+}
+
+function selectCard(id) {
+  S.card = S.cards.find((x) => x.id === id) || S.cards[0]; try { localStorage.setItem("wl-card", S.card.id); } catch {}
+  $$('nav.side a[target=_blank]').forEach((a) => (a.href = cardUrl())); route();
+}
+function newCard() {
+  const kinds = [["business", "Business", "Your work card with company, title and logo."], ["personal", "Personal", "Just you — no company details. Great for friends and networking."], ["event", "Event", "A card for one event, with its own link, stats and status line."]];
+  let kind = "business";
+  const tiles = kinds.map(([k, n, d]) => h("button", { type: "button", class: "plan" + (k === kind ? " cur" : ""), style: { textAlign: "left" }, onclick: (e) => { kind = k; $$(".plan", f).forEach((x) => x.classList.remove("cur")); e.currentTarget.classList.add("cur"); if (!slugIn.dataset.touched) slugIn.value = suggest(); } }, h("b", { style: { fontSize: "17px" } }, n), h("span", { class: "small muted" }, d)));
+  const base = S.card?.slug || "card";
+  const suggest = () => kind === "business" ? base + "-work" : `${base}-${kind}`;
+  const slugIn = h("input", { value: suggest(), required: true, oninput: () => { slugIn.dataset.touched = 1; slugIn.value = slugIn.value.toLowerCase().replace(/[^a-z0-9-]/g, "-"); } });
+  const label = h("input", { placeholder: "e.g. GITEX 2026" });
+  const copy = h("input", { type: "checkbox", checked: true, style: { width: "auto" } });
+  const f = h("form", { class: "form", style: { marginTop: "48px" } }, h("h2", {}, "New card"), h("div", { class: "grid" }, tiles),
+    h("label", { class: "f" }, "Card link", slugIn), h("label", { class: "f" }, "Card name (only you see it)", label),
+    h("label", { class: "row small", style: { flexWrap: "nowrap" } }, copy, "Copy my photo and details from the current card"),
+    h("button", { class: "btn dark" }, "Create card"));
+  f.onsubmit = async (e) => {
+    e.preventDefault();
+    const { data, error } = await sb.rpc("create_card", { p_org: S.org.id, p_slug: slugIn.value, p_kind: kind, p_label: label.value.trim() || ({ business: "Business", personal: "Personal", event: "Event" })[kind], p_copy_from: copy.checked ? S.card?.id : null });
+    if (error) return toast(error.message === "card_limit" ? "You can have up to 5 cards." : errMsg(error));
+    const { data: row } = await sb.from("cards").select("*").eq("id", data.card_id).single(); S.cards.push(row); closeDrawer(); toast("Card created"); location.hash = "#card"; selectCard(row.id);
+  };
+  openDrawer(f);
+}
+const LAYOUTS = [["framed", "Portrait", '<rect x="6" y="4" width="36" height="38" rx="7" fill="var(--sage-l)"/><circle cx="24" cy="22" r="7" fill="var(--sage)"/><path d="M12 42c2-8 7-11 12-11s10 3 12 11" fill="var(--sage)"/><rect x="6" y="48" width="18" height="3" rx="1.5" fill="var(--ink)"/><rect x="28" y="46" width="14" height="7" rx="3.5" fill="var(--ink)"/>'],
+  ["full", "Full photo", '<rect x="4" y="2" width="40" height="56" rx="7" fill="var(--sage)"/><circle cx="24" cy="20" r="8" fill="var(--sage-l)"/><rect x="4" y="34" width="40" height="24" rx="0" fill="var(--ink)" opacity=".75"/><rect x="9" y="40" width="22" height="4" rx="2" fill="#fff"/><rect x="9" y="48" width="14" height="5" rx="2.5" fill="#fff"/>'],
+  ["classic", "Classic", '<rect x="4" y="2" width="40" height="18" rx="6" fill="var(--sage)"/><circle cx="24" cy="21" r="8" fill="var(--sage-l)" stroke="#fff" stroke-width="2"/><rect x="13" y="33" width="22" height="3" rx="1.5" fill="var(--ink)"/><rect x="8" y="40" width="32" height="4" rx="2" fill="var(--ink)"/><rect x="8" y="48" width="32" height="2" rx="1" fill="var(--line)"/><rect x="8" y="53" width="32" height="2" rx="1" fill="var(--line)"/>'],
+  ["minimal", "Minimal", '<rect x="6" y="6" width="13" height="13" rx="4" fill="var(--sage-l)"/><rect x="22" y="8" width="18" height="4" rx="2" fill="var(--ink)"/><rect x="22" y="15" width="12" height="2.5" rx="1.25" fill="var(--muted)"/><rect x="6" y="26" width="8" height="2" rx="1" fill="var(--sage)"/><rect x="6" y="33" width="34" height="2" rx="1" fill="var(--line)"/><rect x="6" y="40" width="34" height="2" rx="1" fill="var(--line)"/><rect x="6" y="47" width="34" height="2" rx="1" fill="var(--line)"/>']];
+const THEME_SW = [["sage", "#657166", "#daebe3"], ["sky", "#4d7c87", "#d6ebf0"], ["blush", "#a65f4c", "#f8e0d7"], ["sand", "#8c6a3c", "#fde8d3"], ["night", "#161a18", "#daebe3"]];
+function buildStylePanel(c, save) {
+  const tile = ([k, n, svg]) => h("button", { type: "button", class: "styletile" + (c.layout === k ? " on" : ""), onclick: (e) => { $$(".styletile", wrap).forEach((x) => x.classList.remove("on")); e.currentTarget.classList.add("on"); save({ layout: k }); } },
+    h("span", { html: `<svg viewBox="0 0 48 60" width="48" height="60">${svg}</svg>` }), h("span", { class: "small" }, n));
+  const sw = ([k, a, b]) => h("button", { type: "button", title: k, class: "swatch" + (c.theme === k ? " on" : ""), style: { background: `linear-gradient(135deg, ${a} 50%, ${b} 50%)` }, onclick: (e) => { $$(".swatch", wrap).forEach((x) => x.classList.remove("on")); e.currentTarget.classList.add("on"); save({ theme: k }); } });
+  const acc = h("input", { type: "color", value: c.accent || "#657166", style: { width: "44px", height: "36px", padding: "2px", borderRadius: "10px" }, onchange: (e) => save({ accent: e.target.value }) });
+  const wrap = h("div", { class: "panel form" }, h("div", { class: "sec" }, "Design"),
+    h("div", { class: "row", style: { gap: "8px" } }, LAYOUTS.map(tile)),
+    h("div", { class: "sec" }, "Colours"),
+    h("div", { class: "row" }, THEME_SW.map(sw), h("span", { class: "small muted", style: { marginLeft: "6px" } }, "Accent"), acc,
+      h("button", { type: "button", class: "btn soft sm", onclick: () => { acc.value = "#657166"; save({ accent: "" }); } }, "Reset")));
+  return wrap;
 }
 
 // ---------------------------------------------------------------- scanner

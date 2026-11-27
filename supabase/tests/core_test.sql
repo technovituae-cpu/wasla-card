@@ -70,5 +70,21 @@ select count(*)=0 as s0 from leads \gset
 select count(*)=0 as s1 from cards \gset
 \if :s1 \echo PASS stranger sees no cards \else \echo FAIL stranger cards \endif
 do $$ begin perform org_stats((select id from orgs limit 1)); exception when others then null; end $$;
+-- multiple cards & styles
+set role authenticated; select t_as('22222222-2222-2222-2222-222222222222');
+select (create_card((select org_id from cards where slug='sara-k'),'sara-personal','personal','Personal',(select id from cards where slug='sara-k'))->>'slug')='sara-personal' as cc \gset
+\if :cc \echo PASS create_card \else \echo FAIL create_card \endif
+select (select company from cards where slug='sara-personal')='' and (select theme from cards where slug='sara-personal')='blush' as pc \gset
+\if :pc \echo PASS personal card hides company \else \echo FAIL personal card \endif
+update cards set layout='classic', theme='night', accent='#AA3344' where slug='sara-personal';
+select (public_card('sara-personal')->>'layout')='classic' and (public_card('sara-personal')->>'theme')='night' as st \gset
+\if :st \echo PASS style saved and public \else \echo FAIL style \endif
+do $$ begin update cards set layout='weird' where slug='sara-personal'; raise exception 'should fail'; exception when check_violation then null; end $$;
+\echo PASS bad layout rejected
+do $$ begin perform create_card((select org_id from cards where slug='sara-k'),'abdelrahman','event'); raise exception 'should fail'; exception when others then if sqlerrm <> 'slug_taken' then raise; end if; end $$;
+\echo PASS create_card slug taken
+select t_as('33333333-3333-3333-3333-333333333333');
+do $$ begin perform create_card((select id from orgs limit 1),'hacker-card'); raise exception 'should fail'; exception when others then if sqlerrm <> 'forbidden' then raise; end if; end $$;
+\echo PASS stranger cannot create card
 reset role;
 \echo DONE

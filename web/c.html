@@ -10,23 +10,23 @@
 <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Geist:wght@300;400;500;600&family=Readex+Pro:wght@300;400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="assets/wasla.css?v=3">
+<link rel="stylesheet" href="assets/wasla.css?v=4">
 <style>
 body{padding:calc(14px + env(safe-area-inset-top)) 0 calc(28px + env(safe-area-inset-bottom))}
 .wrap{max-width:440px;margin:0 auto;padding:0 18px;display:flex;flex-direction:column;gap:14px}
 .top{display:flex;justify-content:space-between;align-items:center;min-height:40px;gap:10px}
 .top img{max-height:28px;max-width:160px;object-fit:contain}
 .top .org{font-weight:600;font-size:15px}
-.pill{height:38px;padding:0 15px;border-radius:999px;border:1px solid var(--sage-l);background:#fff;font-size:13px;font-weight:500}
-.card{background:#fff;border-radius:40px;padding:12px;box-shadow:0 18px 40px rgba(31,36,33,.10)}
+.pill{height:38px;padding:0 15px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--ink);font-size:13px;font-weight:500}
+.card{background:var(--card);border-radius:40px;padding:12px;box-shadow:0 18px 40px rgba(31,36,33,.10)}
 .photo{position:relative;height:min(108vw,430px);border-radius:30px;overflow:hidden;background:var(--panel)}
 .photo img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
-.photo .ini{position:absolute;inset:0;display:grid;place-items:center;font-size:84px;font-weight:300;color:var(--sage)}
+.photo .ini{position:absolute;inset:0;display:grid;place-items:center;font-size:84px;font-weight:300;color:var(--accent)}
 .head{position:absolute;top:24px;left:0;right:0;text-align:center;padding:0 16px}
 .name{font-weight:400;font-size:32px;letter-spacing:-1.2px;line-height:1.05}
 html[lang=ar] .name{letter-spacing:0;font-weight:500;font-size:30px;line-height:1.3}
 .status{display:inline-flex;align-items:center;gap:7px;margin-top:8px;font-size:14px;color:#3f4541}
-.status i{width:8px;height:8px;border-radius:50%;background:var(--sage);box-shadow:0 0 0 4px rgba(101,113,102,.18)}
+.status i{width:8px;height:8px;border-radius:50%;background:var(--accent);box-shadow:0 0 0 4px color-mix(in srgb,var(--accent) 22%,transparent)}
 .meta{display:flex;align-items:center;gap:10px;padding:14px 6px 4px}
 .meta .t{flex:1;min-width:0}.meta .t b{display:block;font-size:15px;font-weight:500}.meta .t span{font-size:13px;color:var(--muted)}
 /* full-photo layout */
@@ -51,41 +51,66 @@ body.full footer{color:#b7beb6} body.full footer b{color:#fff}
 .ic{width:52px;height:52px;flex:none;border-radius:50%;display:grid;place-items:center}.ic svg{width:22px;height:22px}
 .guide{display:flex;align-items:center;justify-content:space-between;gap:10px;background:var(--mint);border-radius:24px;padding:15px 18px;font-size:14px}
 .wallet{display:flex;align-items:center;justify-content:center;gap:10px;height:50px;border-radius:14px;background:#000;color:#fff;font-weight:500;font-size:15px}
-.sheet{background:#fff;border-radius:32px;padding:20px;display:none;flex-direction:column;gap:12px;box-shadow:0 10px 30px rgba(31,36,33,.08)}
+.sheet{background:var(--card);border-radius:32px;padding:20px;display:none;flex-direction:column;gap:12px;box-shadow:0 10px 30px rgba(31,36,33,.08)}
 .sheet.on{display:flex}
 .two{display:grid;grid-template-columns:1fr 1fr;gap:10px}.two>*{min-width:0}
 .chips{display:flex;flex-wrap:wrap;gap:7px}
 .ch{position:relative}.ch input{position:absolute;inset:0;opacity:0}
-.ch span{display:inline-block;border:1px solid var(--line);border-radius:999px;padding:7px 12px;font-size:13px;background:#fff}
-.ch input:checked+span{background:var(--ink);border-color:var(--ink);color:#fff}
+.ch span{display:inline-block;border:1px solid var(--line);border-radius:999px;padding:7px 12px;font-size:13px;background:var(--card)}
+.ch input:checked+span{background:var(--btn);border-color:var(--btn);color:var(--on-btn)}
 .consent{display:flex;gap:9px;align-items:flex-start;font-size:13px;color:var(--muted)}.consent input{width:20px;height:20px;flex:none;margin-top:1px}
 .err{color:var(--bad);font-size:13px}
 footer{text-align:center;font-size:12px;color:var(--muted);padding:6px 0}footer b{font-weight:600;color:var(--ink)}
-.qrfab{position:fixed;right:18px;bottom:calc(18px + env(safe-area-inset-bottom));width:56px;height:56px;border-radius:50%;background:var(--ink);color:#fff;display:grid;place-items:center;box-shadow:0 10px 24px rgba(31,36,33,.3);z-index:20}
+.qrfab{position:fixed;right:18px;bottom:calc(18px + env(safe-area-inset-bottom));width:56px;height:56px;border-radius:50%;background:var(--btn);color:var(--on-btn);display:grid;place-items:center;box-shadow:0 10px 24px rgba(0,0,0,.25);z-index:20}
 body.full .qrfab{background:#fff;color:var(--ink)}
 html[dir=rtl] .qrfab{right:auto;left:18px}.qrfab svg{width:24px;height:24px}
-.ov{position:fixed;inset:0;z-index:50;background:rgba(251,248,244,.97);display:none;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:24px;text-align:center}
+.ov{position:fixed;inset:0;z-index:50;background:var(--bg);display:none;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:24px;text-align:center}
 .ov.on{display:flex}.ov .box{background:#fff;border-radius:32px;padding:22px;width:min(78vw,320px);aspect-ratio:1;box-shadow:0 18px 40px rgba(31,36,33,.12)}.ov .box svg{width:100%;height:100%}
-.ov .x{position:absolute;top:calc(16px + env(safe-area-inset-top));right:16px;width:46px;height:46px;border-radius:50%;background:#fff;border:1px solid var(--line);font-size:20px}
+.ov .x{position:absolute;top:calc(16px + env(safe-area-inset-top));right:16px;width:46px;height:46px;border-radius:50%;background:var(--card);color:var(--ink);border:1px solid var(--line);font-size:20px}
+body{background:var(--bg);color:var(--ink)}
+.btn.dark{background:var(--btn);color:var(--on-btn)} .btn.outline{border-color:var(--ink)}
+.sheet input{background:var(--bg);color:var(--ink);border-color:var(--line)}
+.ic{color:var(--ink)}
+/* rows of contact details (classic & minimal) */
+.rows{display:flex;flex-direction:column;padding:4px 2px}
+.rows a{display:flex;align-items:center;gap:14px;padding:11px 6px;border-top:1px solid var(--line);min-width:0}
+.rows a:first-child{border-top:0}
+.rows .ri{width:40px;height:40px;border-radius:50%;background:var(--mint);color:var(--accent);display:grid;place-items:center;flex:none}.rows .ri svg{width:18px;height:18px}
+.rows .rt{min-width:0;flex:1}.rows .rt small{display:block;color:var(--muted);font-size:12px}.rows .rt span{display:block;font-size:15px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.savefull{width:100%}
+.av{overflow:hidden;background:var(--panel);display:grid;place-items:center;color:var(--accent);font-weight:300}.av img{width:100%;height:100%;object-fit:cover}
+/* classic: colour cover, round photo */
+.classic .cover{height:150px;border-radius:30px;background:linear-gradient(135deg,var(--accent),color-mix(in srgb,var(--accent) 35%,var(--mint)));display:flex;align-items:flex-start;justify-content:center;padding-top:18px}
+.classic .cover .lg{background:rgba(255,255,255,.92);border-radius:999px;padding:7px 14px;max-width:70%;display:flex}.classic .cover .lg img{max-height:24px;max-width:100%;object-fit:contain}.classic .cover .lg span{font-weight:600;font-size:13px;color:#1f2421}
+.classic .av{width:136px;height:136px;border-radius:50%;border:6px solid var(--card);margin:-70px auto 0;font-size:44px}
+.classic .h2{text-align:center;padding:12px 10px 14px}.classic .sub{color:var(--muted);font-size:15px;margin-top:6px}
+.classic .status{color:var(--muted)}
+/* minimal: editorial, small photo */
+.card.minimal{padding:24px 20px 16px}
+.minimal .mh{display:flex;align-items:center;gap:16px}
+.minimal .av{width:84px;height:84px;border-radius:26px;flex:none;font-size:30px}
+.minimal .name{font-size:28px}.minimal .sub{color:var(--muted);font-size:14px;margin-top:4px}
+.minimal .bar{height:4px;width:44px;border-radius:4px;background:var(--accent);margin:20px 0 6px}
+.minimal .status{color:var(--muted)}
 .center{min-height:80vh;display:grid;place-items:center;text-align:center;padding:24px}
 </style>
 </head>
 <body>
 <div id="root" class="center"><span class="spin"></span></div>
-<script src="js/qrcode.js?v=3"></script>
+<script src="js/qrcode.js?v=4"></script>
 <script type="module">
-import { cardLink, sb, FN, photoUrl, h, $, $$, toast, waLink, digits, qrSvg, qrPng, download } from "./js/lib.js?v=3";
+import { cardLink, sb, FN, photoUrl, h, $, $$, toast, waLink, digits, qrSvg, qrPng, download } from "./js/lib.js?v=4";
 
 const slug = (location.pathname.split("/c/")[1] || new URLSearchParams(location.search).get("s") || "").split("/")[0].toLowerCase();
 const here = cardLink(slug);
 const T = {
-  en: { save: "+ Save contact", swap: "Swap details", partner: "", swapH: "Send me your details", swapP: "No paper card needed — I'll follow up after we meet.",
+  en: { save: "+ Save contact", swap: "Swap details", swapP2: "Share my details back", partner: "", swapH: "Send me your details", swapP: "No paper card needed — I'll follow up after we meet.",
     name: "Your name", company: "Company", role: "Job title", phone: "Mobile / WhatsApp", email: "Email", ints: "Interested in", note: "Anything else?",
     consent: "I agree to be contacted about what we discussed.", send: "Send my details", sending: "Sending…", err: "Please add your name and a phone number or email, and tick the box.",
     sentH: "Thank you!", sentP: "Your details are with me. I'll be in touch soon.", alsoWa: "Also say hi on WhatsApp", wallet: "Add to Apple Wallet",
     qrH: "Scan to save my contact", qrP: "Point a phone camera at the code to open this card.", share: "Share link", saveQr: "Save QR", copied: "Link copied",
     made: "Made with", notFound: "This card isn't available.", get: "Get it →" },
-  ar: { save: "+ احفظ الرقم", swap: "تبادل البيانات", swapH: "أرسل لي بياناتك", swapP: "بدون بطاقة ورقية — سأتواصل معك بعد لقائنا.",
+  ar: { save: "+ احفظ الرقم", swap: "تبادل البيانات", swapP2: "شارك بياناتك", swapH: "أرسل لي بياناتك", swapP: "بدون بطاقة ورقية — سأتواصل معك بعد لقائنا.",
     name: "الاسم", company: "الشركة", role: "المسمى الوظيفي", phone: "الجوال / واتساب", email: "البريد الإلكتروني", ints: "مهتم بـ", note: "ملاحظات",
     consent: "أوافق على التواصل معي بخصوص ما ناقشناه.", send: "أرسل بياناتي", sending: "جارٍ الإرسال…", err: "يرجى كتابة الاسم والجوال أو البريد، والموافقة.",
     sentH: "شكراً لك!", sentP: "وصلتني بياناتك وسأتواصل معك قريباً.", alsoWa: "قل مرحباً على واتساب أيضاً", wallet: "أضف إلى Apple Wallet",
@@ -95,12 +120,27 @@ const T = {
 const INTS = { en: ["Our services", "Partnership", "Pricing", "A demo", "Careers"], ar: ["خدماتكم", "شراكة", "الأسعار", "عرض توضيحي", "الوظائف"] };
 let lang = "en"; try { lang = localStorage.getItem("wl-lang") || ((navigator.language || "").startsWith("ar") ? "ar" : "en"); } catch (e) {}
 let C, walletOk = false;
+const THEMES = {
+  sage:  { bg: "#fbf8f4", mint: "#daebe3", panel: "#f3efe8", accent: "#657166" },
+  sky:   { bg: "#f3f8f9", mint: "#d6ebf0", panel: "#e8f1f3", accent: "#4d7c87" },
+  blush: { bg: "#fcf6f3", mint: "#f8e0d7", panel: "#f5e9e4", accent: "#a65f4c" },
+  sand:  { bg: "#fbf6ee", mint: "#fde8d3", panel: "#f3eadc", accent: "#8c6a3c" },
+  night: { bg: "#161a18", card: "#222826", ink: "#f3efe8", muted: "#aab3ab", line: "#343b37", mint: "#2f3a34", panel: "#2a302d", accent: "#daebe3", btn: "#daebe3", "on-btn": "#161a18" },
+};
+function applyTheme() {
+  const th = { card: "#fff", ink: "#1f2421", muted: "#5c635e", line: "#e6e2da", btn: "#1f2421", "on-btn": "#fff", ...(THEMES[C.theme] || THEMES.sage) };
+  if (/^#[0-9a-f]{6}$/i.test(C.accent || "")) { th.accent = C.accent; if (C.theme !== "night") th.btn = C.accent; }
+  for (const [k, v] of Object.entries(th)) document.documentElement.style.setProperty("--" + k, v);
+  document.querySelector('meta[name=theme-color]').content = th.bg;
+}
 
 const icons = {
   wa: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm4.5 12.1c-.2-.1-1.5-.7-1.7-.8-.2-.1-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.2-.4.3-.4.8-1.3.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.8 11.9 11.9 0 0 0 4.6 4c1.7.7 2.4.8 3.2.7.5-.1 1.5-.6 1.8-1.2.2-.6.2-1.1.1-1.2l-.5-.3z"/></svg>',
   mail: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="16" rx="3"/><path d="m22 7-10 6L2 7"/></svg>',
   li: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M20.4 20.5h-3.6v-5.6c0-1.3 0-3-1.8-3s-2.1 1.4-2.1 2.9v5.7H9.3V9h3.4v1.6c.5-.9 1.6-1.8 3.4-1.8 3.6 0 4.3 2.4 4.3 5.5v6.2zM5.3 7.4a2.1 2.1 0 1 1 0-4.2 2.1 2.1 0 0 1 0 4.2zM7.1 20.5H3.5V9h3.6v11.5z"/></svg>',
   call: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1 1 .4 1.9.7 2.8a2 2 0 0 1-.5 2.1L8 9.9a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.8.7a2 2 0 0 1 1.7 2z"/></svg>',
+  web: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></svg>',
+  pin: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg>',
   qr: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><path d="M14 14h3v3h-3zM20 14v.01M14 20h.01M17 17h3v4"/></svg>',
   apple: '<svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor"><path d="M16.4 12.6c0-2.5 2-3.6 2.1-3.7a4.6 4.6 0 0 0-3.6-1.9c-1.5-.2-3 .9-3.7.9-.8 0-2-.9-3.2-.8A4.8 4.8 0 0 0 4 9.6c-1.7 3-.4 7.4 1.2 9.8.8 1.2 1.8 2.5 3 2.4 1.2 0 1.7-.8 3.1-.8s1.9.8 3.2.8c1.3 0 2.1-1.2 2.9-2.4a10 10 0 0 0 1.3-2.7 4.2 4.2 0 0 1-2.3-4.1zM14 5.3A4.3 4.3 0 0 0 15 2a4.4 4.4 0 0 0-2.9 1.5 4.1 4.1 0 0 0-1 3.1A3.6 3.6 0 0 0 14 5.3z"/></svg>',
 };
@@ -108,7 +148,7 @@ const icons = {
 function render() {
   const t = T[lang], ar = lang === "ar";
   document.documentElement.lang = lang; document.documentElement.dir = ar ? "rtl" : "ltr";
-  document.body.classList.toggle("full", C.layout === "full");
+  document.body.classList.toggle("full", C.layout === "full"); applyTheme();
   const nameLines = ar && C.name_ar ? [C.name_ar] : [C.first_name, C.last_name].filter(Boolean);
   const nm = h("div", { class: "name" }); nameLines.forEach((p, i) => { if (i) nm.append(h("br")); nm.append(p); });
   const status = (ar && C.status_line_ar) || C.status_line || (C.event ? `${ar ? "في" : "At"} ${C.event.name}` : "");
@@ -119,19 +159,40 @@ function render() {
   const icon = (key, href, bg, label, ext) => h("a", { class: "ic", href, style: { background: bg }, "aria-label": label, target: ext ? "_blank" : null, rel: ext ? "noopener" : null, html: icons[key] });
 
   const swapSheet = buildSwap(t);
+  const L = C.layout || "framed", circle = L === "classic" || L === "minimal";
+  const saveBtn = (cls = "") => h("a", { class: "btn dark " + cls, href: `${FN("vcard")}?slug=${encodeURIComponent(C.slug)}&site=${encodeURIComponent(here)}` }, t.save);
+  const titleLine = [(ar && C.title_ar) || C.title, subtitle].filter(Boolean).join(" · ");
+  const statusEl = status ? h("div", { class: "status" }, h("i"), h("span", {}, status)) : null;
+  const avatar = () => { const d = h("div", { class: "av" }); if (C.photo_path) { const im = h("img", { src: photoUrl(C.photo_path.replace(/\.(\w+)$/, ".vcf.jpg"), C._v), alt: "" }); im.onerror = () => { im.onerror = null; im.src = photoUrl(C.photo_path, C._v); }; d.append(im); } else d.append(((C.first_name[0] || "") + (C.last_name[0] || "")).toUpperCase()); return d; };
+  const row = (key, label, value, href, ext) => h("a", { href, target: ext ? "_blank" : null, rel: ext ? "noopener" : null }, h("span", { class: "ri", html: icons[key] }), h("span", { class: "rt" }, h("small", {}, label), h("span", {}, value)));
+  const rows = () => h("div", { class: "rows" },
+    C.phone ? row("call", ar ? "الجوال" : "Mobile", C.phone, `tel:${C.phone.replace(/[^\d+]/g, "")}`) : null,
+    C.whatsapp ? row("wa", "WhatsApp", "+" + digits(C.whatsapp), waLink(C.whatsapp), true) : null,
+    C.email ? row("mail", ar ? "البريد" : "Email", C.email, `mailto:${C.email}`) : null,
+    C.website ? row("web", ar ? "الموقع" : "Website", C.website.replace(/^https?:\/\//, ""), /^https?:/.test(C.website) ? C.website : "https://" + C.website, true) : null,
+    C.linkedin ? row("li", "LinkedIn", C.linkedin.replace(/^https?:\/\/(www\.|[a-z]{2}\.)?linkedin\.com\/in\//, "").replace(/\/$/, ""), C.linkedin, true) : null,
+    C.address ? row("pin", ar ? "العنوان" : "Address", C.address, "https://maps.google.com/?q=" + encodeURIComponent(C.address), true) : null);
+  let cardEl;
+  if (L === "classic") cardEl = h("section", { class: "card classic" },
+    h("div", { class: "cover" }, C.kind !== "personal" && (C.org_logo || C.org_name) ? h("div", { class: "lg" }, C.org_logo ? h("img", { src: photoUrl(C.org_logo), alt: C.org_name }) : h("span", {}, C.org_name)) : null),
+    avatar(), h("div", { class: "h2" }, nm, titleLine ? h("div", { class: "sub" }, titleLine) : null, statusEl),
+    saveBtn("savefull"), rows());
+  else if (L === "minimal") cardEl = h("section", { class: "card minimal" },
+    h("div", { class: "mh" }, avatar(), h("div", { style: { minWidth: 0 } }, nm, titleLine ? h("div", { class: "sub" }, titleLine) : null)),
+    statusEl ? h("div", { style: { marginTop: "12px" } }, statusEl) : null, h("div", { class: "bar" }), rows(), h("div", { style: { marginTop: "8px" } }, saveBtn("savefull")));
+  else cardEl = h("section", { class: "card" },
+    h("div", { class: "photo" }, photo, h("div", { class: "head" }, nm, statusEl)),
+    h("div", { class: "meta" }, h("div", { class: "t" }, h("b", {}, (ar && C.title_ar) || C.title), h("span", {}, subtitle)), saveBtn()));
   const root = $("#root"); root.className = ""; root.replaceChildren(
     h("div", { class: "wrap" },
-      h("div", { class: "top topbar" }, logo, langBtn),
-      h("section", { class: "card" },
-        h("div", { class: "photo" }, photo, h("div", { class: "head" }, nm, status ? h("div", { class: "status" }, h("i"), h("span", {}, status)) : null)),
-        h("div", { class: "meta" }, h("div", { class: "t" }, h("b", {}, (ar && C.title_ar) || C.title), h("span", {}, subtitle)),
-          h("a", { class: "btn dark", href: `${FN("vcard")}?slug=${encodeURIComponent(C.slug)}&site=${encodeURIComponent(here)}` }, t.save))),
+      h("div", { class: "top topbar" }, L === "classic" || C.kind === "personal" ? h("span") : logo, langBtn),
+      cardEl,
       h("div", { class: "rest" },
         h("div", { class: "row" },
-          h("button", { class: "btn outline", type: "button", onclick: () => { swapSheet.classList.toggle("on"); if (swapSheet.classList.contains("on")) setTimeout(() => swapSheet.scrollIntoView({ behavior: "smooth" }), 60); } }, t.swap),
-          C.whatsapp ? icon("wa", waLink(C.whatsapp), "var(--mint)", "WhatsApp", true) : C.phone ? icon("call", `tel:${C.phone.replace(/[^\d+]/g, "")}`, "var(--mint)", "Call") : null,
-          C.email ? icon("mail", `mailto:${C.email}`, "var(--sky-l)", "Email") : null,
-          C.linkedin ? icon("li", C.linkedin, "var(--cream)", "LinkedIn", true) : null),
+          h("button", { class: "btn outline", type: "button", onclick: () => { swapSheet.classList.toggle("on"); if (swapSheet.classList.contains("on")) setTimeout(() => swapSheet.scrollIntoView({ behavior: "smooth" }), 60); } }, C.kind === "personal" ? t.swapP2 : t.swap),
+          circle ? null : C.whatsapp ? icon("wa", waLink(C.whatsapp), "var(--mint)", "WhatsApp", true) : C.phone ? icon("call", `tel:${C.phone.replace(/[^\d+]/g, "")}`, "var(--mint)", "Call") : null,
+          circle ? null : C.email ? icon("mail", `mailto:${C.email}`, "var(--panel)", "Email") : null,
+          circle ? null : C.linkedin ? icon("li", C.linkedin, "var(--panel)", "LinkedIn", true) : null),
         swapSheet,
         walletOk ? h("a", { class: "wallet", href: `${FN("wallet-pass")}?slug=${encodeURIComponent(C.slug)}&site=${encodeURIComponent(here)}`, html: icons.apple + `<span>${t.wallet}</span>` }) : null,
         C.guide_url && /^https:\/\//.test(C.guide_url) ? h("a", { class: "guide", href: C.guide_url, target: "_blank", rel: "noopener" }, h("span", {}, C.guide_label || "Download"), h("span", {}, t.get)) : null,
