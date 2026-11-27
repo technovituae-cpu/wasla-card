@@ -12,7 +12,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Geist:wght@300;400;500;600&family=Readex+Pro:wght@400;500&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="assets/wasla.css?v=3">
+<link rel="stylesheet" href="assets/wasla.css?v=4">
 <style>
 body{min-height:100vh}
 .shell{display:grid;grid-template-columns:232px 1fr;min-height:100vh}
@@ -54,6 +54,10 @@ tr.click{cursor:pointer}tr.click:hover td{background:#fbf9f5}
 .plan{border:1.5px solid var(--line);border-radius:24px;padding:18px;display:grid;gap:6px}.plan.cur{border-color:var(--ink)}.plan b{font-size:24px;font-weight:400}
 .empty{text-align:center;padding:40px 16px;color:var(--muted)}
 nav.tabbar{display:none}
+.styletile{display:grid;justify-items:center;gap:6px;padding:10px 12px;border-radius:18px;border:1.5px solid var(--line);background:#fff;min-width:84px}
+.styletile.on{border-color:var(--ink);box-shadow:0 0 0 3px rgba(31,36,33,.08)}
+.swatch{width:36px;height:36px;border-radius:50%;border:2px solid #fff;box-shadow:0 0 0 1.5px var(--line)}
+.swatch.on{box-shadow:0 0 0 2.5px var(--ink)}
 @media(max-width:860px){
   .shell{grid-template-columns:1fr}nav.side{display:none}
   nav.tabbar{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:60;background:rgba(255,253,250,.96);backdrop-filter:blur(12px);border-top:1px solid var(--line);padding:6px 6px calc(6px + env(safe-area-inset-bottom))}
@@ -68,7 +72,7 @@ nav.tabbar{display:none}
 <body>
 <div id="app"><div class="auth"><span class="spin"></span></div></div>
 <div class="scrim" id="scrim"></div><aside class="drawer" id="drawer"></aside>
-<script src="js/qrcode.js?v=3"></script>
-<script type="module" src="js/app.js?v=3"></script>
+<script src="js/qrcode.js?v=4"></script>
+<script type="module" src="js/app.js?v=4"></script>
 </body>
 </html>
