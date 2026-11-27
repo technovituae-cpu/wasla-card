@@ -22,6 +22,12 @@ const fmtDate = (d) => new Date(d).toLocaleDateString(undefined, { day: "numeric
 const initials = (a = "", b = "") => ((a[0] || "") + (b[0] || "")).toUpperCase() || "•";
 const errMsg = (e) => ({ slug_taken: "That link is taken — try another.", invite_invalid: "This invite link has expired or was already used.", no_seats: "This team has no free seats. Ask the owner to add one.", "not signed in": "Please sign in again." }[e?.message] || e?.message || "Something went wrong.");
 
+// In-app links ("#leads") must switch views, not follow the page's <base> to the landing page.
+document.addEventListener("click", (e) => {
+  const a = e.target.closest?.('a[href^="#"]'); if (!a || e.defaultPrevented || e.metaKey || e.ctrlKey) return;
+  e.preventDefault(); const k = a.getAttribute("href"); if (location.hash !== k) location.hash = k; else route();
+});
+
 // ---------------------------------------------------------------- boot
 const joinCode = (location.pathname.match(/\/join\/([a-f0-9]{6,40})/) || [])[1] || new URLSearchParams(location.search).get("join") || sessionStorage.getItem("wl-join");
 if (joinCode) sessionStorage.setItem("wl-join", joinCode);
