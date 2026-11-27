@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Wasla</title>
+<meta name="theme-color" content="#fbf8f4">
+<link rel="icon" href="/assets/favicon.png">
+<link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
+<link rel="manifest" href="/manifest.webmanifest">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@300;400;500;600&family=Readex+Pro:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/assets/wasla.css">
+<style>
+body{min-height:100vh}
+.shell{display:grid;grid-template-columns:232px 1fr;min-height:100vh}
+nav.side{position:sticky;top:0;height:100vh;padding:22px 14px;display:flex;flex-direction:column;gap:4px;border-right:1px solid var(--line);background:#fffdfa}
+.brand{display:flex;align-items:center;gap:9px;font-weight:600;font-size:19px;padding:0 10px 18px;letter-spacing:-.02em}.brand img{width:30px;height:30px}
+nav.side a{display:flex;align-items:center;gap:11px;padding:10px 12px;border-radius:12px;font-size:14.5px;color:var(--muted)}
+nav.side a.on{background:var(--ink);color:#fff}nav.side a:not(.on):hover{background:var(--panel)}
+nav.side a svg{width:18px;height:18px;flex:none}
+nav.side .grow{flex:1}.who{font-size:12.5px;color:var(--muted);padding:10px 12px;border-top:1px solid var(--line);margin-top:8px}
+main{padding:28px clamp(16px,3vw,40px) 110px;max-width:1180px;width:100%}
+.hd{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:20px}
+.hd h1{font-size:30px;font-weight:400;letter-spacing:-.03em}
+.grid{display:grid;gap:14px}.g4{grid-template-columns:repeat(4,minmax(0,1fr))}.g2{grid-template-columns:repeat(2,minmax(0,1fr))}.g3{grid-template-columns:repeat(3,minmax(0,1fr))}
+.kpi b{display:block;font-size:34px;font-weight:400;letter-spacing:-.03em}.kpi span{font-size:13px;color:var(--muted)}
+.bars{display:flex;align-items:flex-end;gap:5px;height:140px;padding-top:10px}
+.bars div{flex:1;background:var(--sage-l);border-radius:6px 6px 2px 2px;min-height:3px;position:relative}.bars div:hover{background:var(--sage)}
+.list{display:flex;flex-direction:column}
+.li{display:flex;align-items:center;gap:12px;padding:12px 4px;border-bottom:1px solid var(--line);min-width:0}.li:last-child{border:0}
+.li .av{width:40px;height:40px;border-radius:50%;background:var(--mint);display:grid;place-items:center;font-weight:500;font-size:14px;flex:none}
+.li .t{flex:1;min-width:0}.li .t b{display:block;font-weight:500;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.li .t span{font-size:13px;color:var(--muted);display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+table{width:100%;border-collapse:collapse;font-size:14px}th{text-align:left;font-weight:500;color:var(--muted);font-size:12.5px;padding:8px}td{padding:11px 8px;border-top:1px solid var(--line);vertical-align:middle}
+tr.click{cursor:pointer}tr.click:hover td{background:#fbf9f5}
+.form{display:grid;gap:12px}.two{display:grid;grid-template-columns:1fr 1fr;gap:12px}.two>*{min-width:0}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.sec{font-size:12px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin:6px 0 2px}
+.preview{position:sticky;top:20px}.preview iframe{width:100%;height:760px;border:0;border-radius:32px;background:#fff;box-shadow:0 18px 40px rgba(31,36,33,.10)}
+.ph{position:relative;width:150px;aspect-ratio:660/820;border-radius:22px;overflow:hidden;background:var(--panel);flex:none}.ph img{width:100%;height:100%;object-fit:cover}
+.drop{border:1.5px dashed var(--sage-l);border-radius:20px;padding:18px;text-align:center;background:#fffdfa}
+.auth{min-height:100vh;display:grid;place-items:center;padding:24px}.auth .panel{width:min(420px,100%);display:grid;gap:14px;padding:28px}
+.tabs{display:flex;gap:6px;background:var(--panel);padding:4px;border-radius:999px}.tabs button{flex:1;height:38px;border-radius:999px;font-size:14px}.tabs button.on{background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.08)}
+.scanbox{position:relative;border-radius:24px;overflow:hidden;background:#1f2421;aspect-ratio:1.6;display:grid;place-items:center;color:#cfd6c4}
+.scanbox img{width:100%;height:100%;object-fit:contain}
+.drawer{position:fixed;inset:0 0 0 auto;width:min(480px,100%);background:var(--bg);box-shadow:-20px 0 50px rgba(31,36,33,.15);z-index:80;padding:22px;overflow:auto;transform:translateX(105%);transition:transform .25s}
+.drawer.on{transform:none}.scrim{position:fixed;inset:0;background:rgba(31,36,33,.25);z-index:79;display:none}.scrim.on{display:block}
+.switch{position:relative;width:46px;height:28px;flex:none}.switch input{opacity:0;position:absolute;inset:0;z-index:2;cursor:pointer}
+.switch span{position:absolute;inset:0;border-radius:999px;background:var(--line);transition:.2s}.switch span:after{content:"";position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:#fff;transition:.2s;box-shadow:0 1px 3px rgba(0,0,0,.2)}
+.switch input:checked+span{background:var(--ink)}.switch input:checked+span:after{left:21px}
+.set{display:flex;justify-content:space-between;align-items:center;gap:14px;padding:14px 0;border-bottom:1px solid var(--line)}.set:last-child{border:0}
+.plan{border:1.5px solid var(--line);border-radius:24px;padding:18px;display:grid;gap:6px}.plan.cur{border-color:var(--ink)}.plan b{font-size:24px;font-weight:400}
+.empty{text-align:center;padding:40px 16px;color:var(--muted)}
+nav.tabbar{display:none}
+@media(max-width:860px){
+  .shell{grid-template-columns:1fr}nav.side{display:none}
+  nav.tabbar{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:60;background:rgba(255,253,250,.96);backdrop-filter:blur(12px);border-top:1px solid var(--line);padding:6px 6px calc(6px + env(safe-area-inset-bottom))}
+  nav.tabbar a{flex:1;display:grid;justify-items:center;gap:2px;font-size:10.5px;color:var(--muted);padding:6px 0}nav.tabbar a svg{width:22px;height:22px}nav.tabbar a.on{color:var(--ink);font-weight:600}
+  nav.tabbar a.scanbtn svg{width:26px;height:26px;background:var(--ink);color:#fff;border-radius:50%;padding:6px;box-sizing:content-box;margin-top:-14px}
+  .g4{grid-template-columns:1fr 1fr}.g3,.g2{grid-template-columns:1fr}.preview{display:none}.hd h1{font-size:26px}
+  main{padding-top:calc(18px + env(safe-area-inset-top))}
+  .hide-m{display:none}
+}
+</style>
+</head>
+<body>
+<div id="app"><div class="auth"><span class="spin"></span></div></div>
+<div class="scrim" id="scrim"></div><aside class="drawer" id="drawer"></aside>
+<script src="/js/qrcode.js"></script>
+<script type="module" src="/js/app.js"></script>
+</body>
+</html>
