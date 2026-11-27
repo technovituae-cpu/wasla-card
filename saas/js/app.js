@@ -1,6 +1,6 @@
 // Wasla dashboard: sign-in, onboarding, card editor, scanner, leads, team, events, settings.
-import { cardLink, joinLink, appLink, BASE, sb, FN, photoUrl, h, $, $$, toast, waLink, digits, qrSvg, qrPng, download, leadVcard, parseCard, loadImg, canvasOf, toBlob, composePortrait, cropPortrait } from "./lib.js";
-import { SUPABASE_ANON_KEY } from "./config.js";
+import { cardLink, joinLink, appLink, BASE, sb, FN, photoUrl, h, $, $$, toast, waLink, digits, qrSvg, qrPng, download, leadVcard, parseCard, loadImg, canvasOf, toBlob, composePortrait, cropPortrait } from "./lib.js?v=3";
+import { SUPABASE_ANON_KEY } from "./config.js?v=3";
 
 const S = { user: null, org: null, role: "member", card: null, settings: null, events: [], fx: {} };
 const isAdmin = () => S.role === "owner" || S.role === "admin";
@@ -24,8 +24,9 @@ const errMsg = (e) => ({ slug_taken: "That link is taken — try another.", invi
 
 // In-app links ("#leads") must switch views, not follow the page's <base> to the landing page.
 document.addEventListener("click", (e) => {
-  const a = e.target.closest?.('a[href^="#"]'); if (!a || e.defaultPrevented || e.metaKey || e.ctrlKey) return;
-  e.preventDefault(); const k = a.getAttribute("href"); if (location.hash !== k) location.hash = k; else route();
+  const a = e.target.closest?.("a[href]"); if (!a || e.defaultPrevented || e.metaKey || e.ctrlKey || a.target) return;
+  const u = new URL(a.href, location.href); if (u.origin + u.pathname !== location.origin + location.pathname || !u.hash) return;
+  e.preventDefault(); if (location.hash !== u.hash) location.hash = u.hash; else route();
 });
 
 // ---------------------------------------------------------------- boot
@@ -129,7 +130,7 @@ async function onboard() {
 // ---------------------------------------------------------------- shell & router
 function shell() {
   const items = NAV.filter(([, , adm]) => !adm || isAdmin());
-  const link = ([k, label]) => h("a", { href: "#" + k, "data-k": k, class: k === "scan" ? "scanbtn" : "" , html: ICON[k] + `<span>${label}</span>` });
+  const link = ([k, label]) => h("a", { href: appLink("#" + k), "data-k": k, class: k === "scan" ? "scanbtn" : "" , html: ICON[k] + `<span>${label}</span>` });
   app().replaceChildren(h("div", { class: "shell" },
     h("nav", { class: "side" }, h("div", { class: "brand" }, h("img", { src: "assets/mark.svg", alt: "" }), "wasla"), items.map(link), h("div", { class: "grow" }),
       h("a", { href: cardUrl(), target: "_blank", rel: "noopener", html: ICON.card + "<span>View my card ↗</span>" }),
@@ -157,11 +158,11 @@ async function home(v) {
   const days = []; for (let i = 29; i >= 0; i--) { const d = new Date(Date.now() - i * 864e5).toISOString().slice(0, 10); const r = (st.by_day || []).find((x) => x.day === d); days.push({ d, n: r ? r.swap + r.scan + r.qr : 0 }); }
   const max = Math.max(1, ...days.map((x) => x.n));
   v.replaceChildren(
-    header(`Hi ${S.card?.first_name || "there"}`, "Last 30 days", h("a", { class: "btn dark sm", href: "#scan" }, "Scan a card"), h("button", { class: "btn outline sm", onclick: shareSheet }, "Share my card")),
+    header(`Hi ${S.card?.first_name || "there"}`, "Last 30 days", h("a", { class: "btn dark sm", href: appLink("#scan") }, "Scan a card"), h("button", { class: "btn outline sm", onclick: shareSheet }, "Share my card")),
     h("div", { class: "grid g4" }, kpi(st.leads, "New contacts"), kpi(st.views, "Card views"), kpi(st.saves, "Saved to phones"), kpi(st.followed, "Followed up")),
     h("div", { class: "grid g2", style: { marginTop: "14px" } },
       h("div", { class: "panel" }, h("div", { class: "sec" }, "Contacts per day"), h("div", { class: "bars" }, days.map((x) => h("div", { style: { height: (x.n / max) * 100 + "%" }, title: `${x.d}: ${x.n}` })))),
-      h("div", { class: "panel" }, h("div", { class: "row", style: { justifyContent: "space-between" } }, h("div", { class: "sec" }, "Latest contacts"), h("a", { class: "small", href: "#leads" }, "All →")),
+      h("div", { class: "panel" }, h("div", { class: "row", style: { justifyContent: "space-between" } }, h("div", { class: "sec" }, "Latest contacts"), h("a", { class: "small", href: appLink("#leads") }, "All →")),
         recent?.length ? h("div", { class: "list" }, recent.map(leadRow)) : h("div", { class: "empty small" }, "No contacts yet. Share your card or scan a paper card to get started."))),
     st.interests?.length || (isAdmin() && st.reps?.length > 1) ? h("div", { class: "grid g2", style: { marginTop: "14px" } },
       st.interests?.length ? h("div", { class: "panel" }, h("div", { class: "sec" }, "What they asked about"), h("div", { class: "list" }, st.interests.map((i) => h("div", { class: "li" }, h("div", { class: "t" }, h("b", {}, i.name)), h("span", { class: "chip" }, i.n))))) : h("div"),
@@ -329,7 +330,7 @@ function afterSave(wrap, l) {
     h("div", { class: "row" }, h("div", { class: "av", style: { width: "48px", height: "48px", borderRadius: "50%", background: "var(--mint)", display: "grid", placeItems: "center" } }, "✓"),
       h("div", {}, h("b", {}, `${l.first_name} ${l.last_name}`.trim() || l.company), h("div", { class: "small muted" }, l.company))),
     followUps(l), S.settings.auto_odoo ? h("p", { class: "small muted" }, "Sending to Odoo CRM in the background.") : null,
-    h("div", { class: "row" }, h("button", { class: "btn soft sm", onclick: () => route() }, "Scan another"), h("a", { class: "btn soft sm", href: "#leads" }, "All contacts"))));
+    h("div", { class: "row" }, h("button", { class: "btn soft sm", onclick: () => route() }, "Scan another"), h("a", { class: "btn soft sm", href: appLink("#leads") }, "All contacts"))));
 }
 
 // ---------------------------------------------------------------- leads
@@ -351,7 +352,7 @@ async function leads(v) {
   const csv = () => { const cols = ["first_name", "last_name", "company", "title", "phone", "phone2", "email", "website", "interests", "notes", "source", "status", "created_at"];
     const esc = (x) => `"${String(Array.isArray(x) ? x.join("; ") : x ?? "").replace(/"/g, '""')}"`;
     download("wasla-contacts.csv", URL.createObjectURL(new Blob(["﻿" + [cols.join(","), ...rows.map((r) => cols.map((c) => esc(r[c])).join(","))].join("\n")], { type: "text/csv" }))); };
-  v.replaceChildren(header("Contacts", isAdmin() ? "Everyone your team met" : "People you met", h("button", { class: "btn outline sm", onclick: csv }, "Export CSV"), h("a", { class: "btn dark sm", href: "#scan" }, "Add")),
+  v.replaceChildren(header("Contacts", isAdmin() ? "Everyone your team met" : "People you met", h("button", { class: "btn outline sm", onclick: csv }, "Export CSV"), h("a", { class: "btn dark sm", href: appLink("#scan") }, "Add")),
     h("div", { class: "row", style: { marginBottom: "12px" } }, q, st, count),
     data.length ? h("div", { class: "panel", style: { padding: "6px 10px", overflowX: "auto" } }, h("table", {}, h("thead", {}, h("tr", {}, ["Name", "Company", "Contact", "How", "Status", "Date"].map((x, i) => h("th", { class: i === 2 || i === 3 || i === 5 ? "hide-m" : "" }, x)))), body))
       : h("div", { class: "panel empty" }, "No contacts yet. Share your card, or scan a paper card."));
