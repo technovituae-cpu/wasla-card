@@ -1,6 +1,10 @@
 // Shared helpers for the Wasla web app and public card.
 import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm";
-import { SUPABASE_URL, SUPABASE_ANON_KEY } from "./config.js";
+import { SUPABASE_URL, SUPABASE_ANON_KEY } from "./config.js?v=3";
+
+// replaceChildren(null) would print "null"; skip empty slots instead.
+const _rc = Element.prototype.replaceChildren;
+Element.prototype.replaceChildren = function (...k) { return _rc.apply(this, k.filter((x) => x != null && x !== false)); };
 
 export const sb = createClient(SUPABASE_URL, SUPABASE_ANON_KEY, { auth: { persistSession: true, autoRefreshToken: true } });
 export const FN = (name) => `${SUPABASE_URL}/functions/v1/${name}`;
