@@ -10,7 +10,7 @@
 <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Geist:wght@300;400;500;600&family=Readex+Pro:wght@300;400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="assets/wasla.css?v=5">
+<link rel="stylesheet" href="assets/wasla.css?v=6">
 <style>
 body{padding:calc(14px + env(safe-area-inset-top)) 0 calc(28px + env(safe-area-inset-bottom))}
 .wrap{max-width:440px;margin:0 auto;padding:0 18px;display:flex;flex-direction:column;gap:14px}
@@ -92,14 +92,17 @@ body{background:var(--bg);color:var(--ink)}
 .minimal .name{font-size:28px}.minimal .sub{color:var(--muted);font-size:14px;margin-top:4px}
 .minimal .bar{height:4px;width:44px;border-radius:4px;background:var(--accent);margin:20px 0 6px}
 .minimal .status{color:var(--muted)}
+body.glass{background:radial-gradient(70vw 70vw at 5% 5%,rgba(214,140,112,.6),transparent 60%),radial-gradient(60vw 60vw at 100% 20%,rgba(207,214,196,.95),transparent 60%),radial-gradient(70vw 70vw at 70% 100%,rgba(243,195,178,.85),transparent 60%),linear-gradient(160deg,#f1e7dc,#e8dccf);background-attachment:fixed;min-height:100vh}
+body.glass .card,body.glass .sheet,body.glass .pill{backdrop-filter:blur(22px) saturate(1.4);-webkit-backdrop-filter:blur(22px) saturate(1.4);border:1px solid rgba(255,255,255,.65);box-shadow:0 14px 40px rgba(92,56,42,.16)}
+body.glass .photo{background:rgba(255,255,255,.35)} body.glass .classic .av{border-color:rgba(255,255,255,.8)}
 .center{min-height:80vh;display:grid;place-items:center;text-align:center;padding:24px}
 </style>
 </head>
 <body>
 <div id="root" class="center"><span class="spin"></span></div>
-<script src="js/qrcode.js?v=5"></script>
+<script src="js/qrcode.js?v=6"></script>
 <script type="module">
-import { cardLink, sb, FN, photoUrl, h, $, $$, toast, waLink, digits, qrSvg, qrPng, download } from "./js/lib.js?v=5";
+import { cardLink, sb, FN, photoUrl, h, $, $$, toast, waLink, digits, qrSvg, qrPng, download } from "./js/lib.js?v=6";
 
 const slug = (location.pathname.split("/c/")[1] || new URLSearchParams(location.search).get("s") || "").split("/")[0].toLowerCase();
 const here = cardLink(slug);
@@ -125,13 +128,14 @@ const THEMES = {
   sky:   { bg: "#f3f8f9", mint: "#d6ebf0", panel: "#e8f1f3", accent: "#4d7c87" },
   blush: { bg: "#fcf6f3", mint: "#f8e0d7", panel: "#f5e9e4", accent: "#a65f4c" },
   sand:  { bg: "#fbf6ee", mint: "#fde8d3", panel: "#f3eadc", accent: "#8c6a3c" },
+  glass: { bg: "#efe4d8", card: "rgba(255,255,255,.45)", mint: "rgba(255,255,255,.55)", panel: "rgba(255,255,255,.4)", line: "rgba(255,255,255,.6)", accent: "#b8664f" },
   night: { bg: "#161a18", card: "#222826", ink: "#f3efe8", muted: "#aab3ab", line: "#343b37", mint: "#2f3a34", panel: "#2a302d", accent: "#daebe3", btn: "#daebe3", "on-btn": "#161a18" },
 };
 function applyTheme() {
   const th = { card: "#fff", ink: "#1f2421", muted: "#5c635e", line: "#e6e2da", btn: "#1f2421", "on-btn": "#fff", ...(THEMES[C.theme] || THEMES.sage) };
   if (/^#[0-9a-f]{6}$/i.test(C.accent || "")) { th.accent = C.accent; if (C.theme !== "night") th.btn = C.accent; }
   for (const [k, v] of Object.entries(th)) document.documentElement.style.setProperty("--" + k, v);
-  document.querySelector('meta[name=theme-color]').content = th.bg;
+  document.querySelector('meta[name=theme-color]').content = th.bg; document.body.classList.toggle("glass", C.theme === "glass");
 }
 
 const icons = {
