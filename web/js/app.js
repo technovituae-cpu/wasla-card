@@ -1,6 +1,6 @@
 // Wasla dashboard: sign-in, onboarding, card editor, scanner, leads, team, events, settings.
-import { cardLink, joinLink, appLink, BASE, sb, FN, photoUrl, h, $, $$, toast, waLink, digits, qrSvg, qrPng, download, leadVcard, parseCard, loadImg, canvasOf, toBlob, composePortrait, cropPortrait } from "./lib.js?v=5";
-import { SUPABASE_ANON_KEY } from "./config.js?v=5";
+import { cardLink, joinLink, appLink, BASE, sb, FN, photoUrl, h, $, $$, toast, waLink, digits, qrSvg, qrPng, download, leadVcard, parseCard, loadImg, canvasOf, toBlob, composePortrait, cropPortrait } from "./lib.js?v=6";
+import { SUPABASE_ANON_KEY } from "./config.js?v=6";
 
 const S = { user: null, org: null, role: "member", card: null, settings: null, events: [], fx: {} };
 const isAdmin = () => S.role === "owner" || S.role === "admin";
@@ -155,12 +155,13 @@ async function home(v) {
   const { data: st, error } = await sb.rpc("org_stats", { p_org: S.org.id, p_from: new Date(Date.now() - 30 * 864e5).toISOString() });
   if (error) return v.replaceChildren(h("p", {}, errMsg(error)));
   const { data: recent } = await sb.from("leads").select("id,first_name,last_name,company,source,status,created_at").eq("org_id", S.org.id).order("created_at", { ascending: false }).limit(6);
-  const kpi = (n, l) => h("div", { class: "panel kpi" }, h("b", {}, n ?? 0), h("span", {}, l));
+  const KI = { leads: ICON.leads, views: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>', saves: ICON.card, followed: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M22 2 11 13M22 2l-7 20-4-9-9-4z"/></svg>' };
+  const kpi = (n, l, k, hot) => h("div", { class: "panel kpi" + (hot ? " hot" : "") }, h("div", { class: "ki", html: KI[k] }), h("b", {}, n ?? 0), h("span", {}, l));
   const days = []; for (let i = 29; i >= 0; i--) { const d = new Date(Date.now() - i * 864e5).toISOString().slice(0, 10); const r = (st.by_day || []).find((x) => x.day === d); days.push({ d, n: r ? r.swap + r.scan + r.qr : 0 }); }
   const max = Math.max(1, ...days.map((x) => x.n));
   v.replaceChildren(
     header(`Hi ${S.card?.first_name || "there"}`, "Last 30 days", h("a", { class: "btn dark sm", href: appLink("#scan") }, "Scan a card"), h("button", { class: "btn outline sm", onclick: shareSheet }, "Share my card")),
-    h("div", { class: "grid g4" }, kpi(st.leads, "New contacts"), kpi(st.views, "Card views"), kpi(st.saves, "Saved to phones"), kpi(st.followed, "Followed up")),
+    h("div", { class: "grid g4" }, kpi(st.leads, "New contacts", "leads", true), kpi(st.views, "Card views", "views"), kpi(st.saves, "Saved to phones", "saves"), kpi(st.followed, "Followed up", "followed")),
     h("div", { class: "grid g2", style: { marginTop: "14px" } },
       h("div", { class: "panel" }, h("div", { class: "sec" }, "Contacts per day"), h("div", { class: "bars" }, days.map((x) => h("div", { style: { height: (x.n / max) * 100 + "%" }, title: `${x.d}: ${x.n}` })))),
       h("div", { class: "panel" }, h("div", { class: "row", style: { justifyContent: "space-between" } }, h("div", { class: "sec" }, "Latest contacts"), h("a", { class: "small", href: appLink("#leads") }, "All →")),
@@ -303,7 +304,7 @@ const LAYOUTS = [["framed", "Portrait", '<rect x="6" y="4" width="36" height="38
   ["full", "Full photo", '<rect x="4" y="2" width="40" height="56" rx="7" fill="var(--sage)"/><circle cx="24" cy="20" r="8" fill="var(--sage-l)"/><rect x="4" y="34" width="40" height="24" rx="0" fill="var(--ink)" opacity=".75"/><rect x="9" y="40" width="22" height="4" rx="2" fill="#fff"/><rect x="9" y="48" width="14" height="5" rx="2.5" fill="#fff"/>'],
   ["classic", "Classic", '<rect x="4" y="2" width="40" height="18" rx="6" fill="var(--sage)"/><circle cx="24" cy="21" r="8" fill="var(--sage-l)" stroke="#fff" stroke-width="2"/><rect x="13" y="33" width="22" height="3" rx="1.5" fill="var(--ink)"/><rect x="8" y="40" width="32" height="4" rx="2" fill="var(--ink)"/><rect x="8" y="48" width="32" height="2" rx="1" fill="var(--line)"/><rect x="8" y="53" width="32" height="2" rx="1" fill="var(--line)"/>'],
   ["minimal", "Minimal", '<rect x="6" y="6" width="13" height="13" rx="4" fill="var(--sage-l)"/><rect x="22" y="8" width="18" height="4" rx="2" fill="var(--ink)"/><rect x="22" y="15" width="12" height="2.5" rx="1.25" fill="var(--muted)"/><rect x="6" y="26" width="8" height="2" rx="1" fill="var(--sage)"/><rect x="6" y="33" width="34" height="2" rx="1" fill="var(--line)"/><rect x="6" y="40" width="34" height="2" rx="1" fill="var(--line)"/><rect x="6" y="47" width="34" height="2" rx="1" fill="var(--line)"/>']];
-const THEME_SW = [["sage", "#657166", "#daebe3"], ["sky", "#4d7c87", "#d6ebf0"], ["blush", "#a65f4c", "#f8e0d7"], ["sand", "#8c6a3c", "#fde8d3"], ["night", "#161a18", "#daebe3"]];
+const THEME_SW = [["glass", "#b8664f", "#f3c3b2"], ["sage", "#657166", "#daebe3"], ["sky", "#4d7c87", "#d6ebf0"], ["blush", "#a65f4c", "#f8e0d7"], ["sand", "#8c6a3c", "#fde8d3"], ["night", "#161a18", "#daebe3"]];
 function buildStylePanel(c, save) {
   const tile = ([k, n, svg]) => h("button", { type: "button", class: "styletile" + (c.layout === k ? " on" : ""), onclick: (e) => { $$(".styletile", wrap).forEach((x) => x.classList.remove("on")); e.currentTarget.classList.add("on"); save({ layout: k }); } },
     h("span", { html: `<svg viewBox="0 0 48 60" width="48" height="60">${svg}</svg>` }), h("span", { class: "small" }, n));
