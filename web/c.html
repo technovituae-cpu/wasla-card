@@ -10,7 +10,7 @@
 <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Geist:wght@300;400;500;600&family=Readex+Pro:wght@300;400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="assets/wasla.css?v=7">
+<link rel="stylesheet" href="assets/wasla.css?v=8">
 <style>
 body{padding:calc(14px + env(safe-area-inset-top)) 0 calc(28px + env(safe-area-inset-bottom))}
 .wrap{max-width:440px;margin:0 auto;padding:0 18px;display:flex;flex-direction:column;gap:14px}
@@ -92,15 +92,15 @@ body{background:var(--bg);color:var(--ink)}
 .minimal .name{font-size:28px}.minimal .sub{color:var(--muted);font-size:14px;margin-top:4px}
 .minimal .bar{height:4px;width:44px;border-radius:4px;background:var(--accent);margin:20px 0 6px}
 .minimal .status{color:var(--muted)}
-body.glass{background:linear-gradient(170deg,#fcf9f5,#f6f1ea);min-height:100vh}
+body.glass{background:linear-gradient(170deg,#fbfaf8,#f3f2ee);min-height:100vh}
 .bgfx{position:fixed;inset:0;z-index:-1;overflow:hidden;pointer-events:none;display:none}body.glass .bgfx{display:block}
-.bgfx i{position:absolute;border-radius:50%;filter:blur(60px);opacity:.6}
-.bgfx i:nth-child(1){width:70vmax;height:70vmax;left:-25vmax;top:-25vmax;background:#f3c3b2;animation:d1 22s ease-in-out infinite alternate}
-.bgfx i:nth-child(2){width:60vmax;height:60vmax;right:-25vmax;top:10vmax;background:#daebe3;animation:d2 28s ease-in-out infinite alternate}
-.bgfx i:nth-child(3){width:60vmax;height:60vmax;left:-10vmax;bottom:-30vmax;background:#fde8d3;animation:d3 25s ease-in-out infinite alternate}
+.bgfx i{position:absolute;border-radius:50%;filter:blur(70px);opacity:.8}
+.bgfx i:nth-child(1){width:70vmax;height:70vmax;left:-25vmax;top:-25vmax;background:#e7e4dd;animation:d1 22s ease-in-out infinite alternate}
+.bgfx i:nth-child(2){width:60vmax;height:60vmax;right:-25vmax;top:10vmax;background:#e3e7e1;animation:d2 28s ease-in-out infinite alternate}
+.bgfx i:nth-child(3){width:60vmax;height:60vmax;left:-10vmax;bottom:-30vmax;background:#ecebe7;animation:d3 25s ease-in-out infinite alternate}
 @keyframes d1{to{transform:translate(20vmax,25vmax) scale(1.1)}}@keyframes d2{to{transform:translate(-20vmax,20vmax) scale(.9)}}@keyframes d3{to{transform:translate(25vmax,-20vmax) scale(1.15)}}
 @media (prefers-reduced-motion:reduce){.bgfx i{animation:none}}
-body.glass .card,body.glass .sheet,body.glass .pill{backdrop-filter:blur(22px) saturate(1.4);-webkit-backdrop-filter:blur(22px) saturate(1.4);border:1px solid rgba(255,255,255,.65);box-shadow:0 12px 34px rgba(120,90,70,.10)}
+body.glass .card,body.glass .sheet,body.glass .pill{backdrop-filter:blur(22px) saturate(1.4);-webkit-backdrop-filter:blur(22px) saturate(1.4);border:1px solid rgba(255,255,255,.65);box-shadow:0 12px 34px rgba(31,36,33,.08)}
 body.glass .photo{background:rgba(255,255,255,.35)} body.glass .classic .av{border-color:rgba(255,255,255,.8)}
 .center{min-height:80vh;display:grid;place-items:center;text-align:center;padding:24px}
 </style>
@@ -108,9 +108,9 @@ body.glass .photo{background:rgba(255,255,255,.35)} body.glass .classic .av{bord
 <body>
 <div class="bgfx" aria-hidden="true"><i></i><i></i><i></i></div>
 <div id="root" class="center"><span class="spin"></span></div>
-<script src="js/qrcode.js?v=7"></script>
+<script src="js/qrcode.js?v=8"></script>
 <script type="module">
-import { cardLink, sb, FN, photoUrl, h, $, $$, toast, waLink, digits, qrSvg, qrPng, download } from "./js/lib.js?v=7";
+import { cardLink, sb, FN, photoUrl, h, $, $$, toast, waLink, digits, qrSvg, qrPng, download } from "./js/lib.js?v=8";
 
 const slug = (location.pathname.split("/c/")[1] || new URLSearchParams(location.search).get("s") || "").split("/")[0].toLowerCase();
 const here = cardLink(slug);
@@ -136,7 +136,7 @@ const THEMES = {
   sky:   { bg: "#f3f8f9", mint: "#d6ebf0", panel: "#e8f1f3", accent: "#4d7c87" },
   blush: { bg: "#fcf6f3", mint: "#f8e0d7", panel: "#f5e9e4", accent: "#a65f4c" },
   sand:  { bg: "#fbf6ee", mint: "#fde8d3", panel: "#f3eadc", accent: "#8c6a3c" },
-  glass: { bg: "#fbf8f4", card: "rgba(255,255,255,.6)", mint: "rgba(255,255,255,.75)", panel: "rgba(255,255,255,.55)", line: "rgba(255,255,255,.85)", accent: "#c97f67" },
+  glass: { bg: "#f8f7f4", card: "rgba(255,255,255,.62)", mint: "rgba(255,255,255,.8)", panel: "rgba(255,255,255,.55)", line: "rgba(255,255,255,.9)", accent: "#1f2421" },
   night: { bg: "#161a18", card: "#222826", ink: "#f3efe8", muted: "#aab3ab", line: "#343b37", mint: "#2f3a34", panel: "#2a302d", accent: "#daebe3", btn: "#daebe3", "on-btn": "#161a18" },
 };
 function applyTheme() {

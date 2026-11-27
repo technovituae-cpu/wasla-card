@@ -1,6 +1,6 @@
 // Wasla dashboard: sign-in, onboarding, card editor, scanner, leads, team, events, settings.
-import { cardLink, joinLink, appLink, BASE, sb, FN, photoUrl, h, $, $$, toast, waLink, digits, qrSvg, qrPng, download, leadVcard, parseCard, loadImg, canvasOf, toBlob, composePortrait, cropPortrait } from "./lib.js?v=7";
-import { SUPABASE_ANON_KEY } from "./config.js?v=7";
+import { cardLink, joinLink, appLink, BASE, sb, FN, photoUrl, h, $, $$, toast, waLink, digits, qrSvg, qrPng, download, leadVcard, parseCard, loadImg, canvasOf, toBlob, composePortrait, cropPortrait } from "./lib.js?v=8";
+import { SUPABASE_ANON_KEY } from "./config.js?v=8";
 
 const S = { user: null, org: null, role: "member", card: null, settings: null, events: [], fx: {} };
 const isAdmin = () => S.role === "owner" || S.role === "admin";
@@ -304,7 +304,7 @@ const LAYOUTS = [["framed", "Portrait", '<rect x="6" y="4" width="36" height="38
   ["full", "Full photo", '<rect x="4" y="2" width="40" height="56" rx="7" fill="var(--sage)"/><circle cx="24" cy="20" r="8" fill="var(--sage-l)"/><rect x="4" y="34" width="40" height="24" rx="0" fill="var(--ink)" opacity=".75"/><rect x="9" y="40" width="22" height="4" rx="2" fill="#fff"/><rect x="9" y="48" width="14" height="5" rx="2.5" fill="#fff"/>'],
   ["classic", "Classic", '<rect x="4" y="2" width="40" height="18" rx="6" fill="var(--sage)"/><circle cx="24" cy="21" r="8" fill="var(--sage-l)" stroke="#fff" stroke-width="2"/><rect x="13" y="33" width="22" height="3" rx="1.5" fill="var(--ink)"/><rect x="8" y="40" width="32" height="4" rx="2" fill="var(--ink)"/><rect x="8" y="48" width="32" height="2" rx="1" fill="var(--line)"/><rect x="8" y="53" width="32" height="2" rx="1" fill="var(--line)"/>'],
   ["minimal", "Minimal", '<rect x="6" y="6" width="13" height="13" rx="4" fill="var(--sage-l)"/><rect x="22" y="8" width="18" height="4" rx="2" fill="var(--ink)"/><rect x="22" y="15" width="12" height="2.5" rx="1.25" fill="var(--muted)"/><rect x="6" y="26" width="8" height="2" rx="1" fill="var(--sage)"/><rect x="6" y="33" width="34" height="2" rx="1" fill="var(--line)"/><rect x="6" y="40" width="34" height="2" rx="1" fill="var(--line)"/><rect x="6" y="47" width="34" height="2" rx="1" fill="var(--line)"/>']];
-const THEME_SW = [["glass", "#b8664f", "#f3c3b2"], ["sage", "#657166", "#daebe3"], ["sky", "#4d7c87", "#d6ebf0"], ["blush", "#a65f4c", "#f8e0d7"], ["sand", "#8c6a3c", "#fde8d3"], ["night", "#161a18", "#daebe3"]];
+const THEME_SW = [["glass", "#f8f7f4", "#d9d9d4"], ["sage", "#657166", "#daebe3"], ["sky", "#4d7c87", "#d6ebf0"], ["blush", "#a65f4c", "#f8e0d7"], ["sand", "#8c6a3c", "#fde8d3"], ["night", "#161a18", "#daebe3"]];
 function buildStylePanel(c, save) {
   const tile = ([k, n, svg]) => h("button", { type: "button", class: "styletile" + (c.layout === k ? " on" : ""), onclick: (e) => { $$(".styletile", wrap).forEach((x) => x.classList.remove("on")); e.currentTarget.classList.add("on"); save({ layout: k }); } },
     h("span", { html: `<svg viewBox="0 0 48 60" width="48" height="60">${svg}</svg>` }), h("span", { class: "small" }, n));
