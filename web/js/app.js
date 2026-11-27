@@ -1,10 +1,10 @@
 // Wasla dashboard: sign-in, onboarding, card editor, scanner, leads, team, events, settings.
-import { sb, FN, photoUrl, h, $, $$, toast, waLink, digits, qrSvg, qrPng, download, leadVcard, parseCard, loadImg, canvasOf, toBlob, composePortrait, cropPortrait } from "./lib.js";
+import { cardLink, joinLink, appLink, BASE, sb, FN, photoUrl, h, $, $$, toast, waLink, digits, qrSvg, qrPng, download, leadVcard, parseCard, loadImg, canvasOf, toBlob, composePortrait, cropPortrait } from "./lib.js";
 import { SUPABASE_ANON_KEY } from "./config.js";
 
 const S = { user: null, org: null, role: "member", card: null, settings: null, events: [], fx: {} };
 const isAdmin = () => S.role === "owner" || S.role === "admin";
-const cardUrl = (slug = S.card?.slug) => `${location.origin}/c/${slug}`;
+const cardUrl = (slug = S.card?.slug) => cardLink(slug);
 const app = () => $("#app");
 const ICON = {
   home: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/></svg>',
@@ -23,7 +23,7 @@ const initials = (a = "", b = "") => ((a[0] || "") + (b[0] || "")).toUpperCase()
 const errMsg = (e) => ({ slug_taken: "That link is taken — try another.", invite_invalid: "This invite link has expired or was already used.", no_seats: "This team has no free seats. Ask the owner to add one.", "not signed in": "Please sign in again." }[e?.message] || e?.message || "Something went wrong.");
 
 // ---------------------------------------------------------------- boot
-const joinCode = (location.pathname.match(/^\/join\/([a-f0-9]{6,40})/) || [])[1] || sessionStorage.getItem("wl-join");
+const joinCode = (location.pathname.match(/\/join\/([a-f0-9]{6,40})/) || [])[1] || new URLSearchParams(location.search).get("join") || sessionStorage.getItem("wl-join");
 if (joinCode) sessionStorage.setItem("wl-join", joinCode);
 
 sb.auth.onAuthStateChange((ev, session) => {
@@ -45,7 +45,7 @@ async function boot(session) {
   ]);
   S.card = card; S.settings = st || {}; S.events = ev || [];
   sessionStorage.removeItem("wl-join");
-  if (location.pathname.startsWith("/join")) history.replaceState(null, "", "/app");
+  if (/\/join\/|[?&]join=/.test(location.pathname + location.search)) history.replaceState(null, "", appLink());
   checkFunctions();
   shell(); window.addEventListener("hashchange", route); route();
 }
@@ -65,18 +65,18 @@ function authView(mode = joinCode || location.hash === "#signup" ? "up" : "in") 
     mode === "in" ? h("button", { type: "button", class: "small muted", onclick: forgot }, "Forgot password?") : null);
   async function forgot() {
     if (!email.value) { err.hidden = false; err.textContent = "Type your email first."; return; }
-    await sb.auth.resetPasswordForEmail(email.value, { redirectTo: location.origin + "/app" }); toast("Check your email for a reset link.");
+    await sb.auth.resetPasswordForEmail(email.value, { redirectTo: appLink() }); toast("Check your email for a reset link.");
   }
   f.onsubmit = async (e) => {
     e.preventDefault(); err.hidden = true; btn.disabled = true;
-    const r = mode === "up" ? await sb.auth.signUp({ email: email.value, password: pass.value, options: { emailRedirectTo: location.origin + (joinCode ? "/join/" + joinCode : "/app") } })
+    const r = mode === "up" ? await sb.auth.signUp({ email: email.value, password: pass.value, options: { emailRedirectTo: joinCode ? joinLink(joinCode) : appLink() } })
                             : await sb.auth.signInWithPassword({ email: email.value, password: pass.value });
     btn.disabled = false;
     if (r.error) { err.hidden = false; err.textContent = r.error.message; return; }
     if (mode === "up" && !r.data.session) app().replaceChildren(h("div", { class: "auth" }, h("div", { class: "panel" }, h("h2", {}, "Check your inbox"), h("p", { class: "muted" }, `We sent a confirmation link to ${email.value}. Open it on this device to continue.`))));
   };
   app().replaceChildren(h("div", { class: "auth" }, h("div", { class: "panel" },
-    h("div", { class: "brand", style: { padding: 0 } }, h("img", { src: "/assets/mark.svg", alt: "" }), "wasla"),
+    h("div", { class: "brand", style: { padding: 0 } }, h("img", { src: "assets/mark.svg", alt: "" }), "wasla"),
     h("h2", { style: { fontSize: "26px", fontWeight: 400 } }, joinCode ? "Join your team" : mode === "up" ? "Create your digital card" : "Welcome back"),
     h("div", { class: "tabs" }, h("button", { class: mode === "in" ? "on" : "", onclick: () => authView("in") }, "Sign in"), h("button", { class: mode === "up" ? "on" : "", onclick: () => authView("up") }, "New account")),
     f)));
@@ -85,7 +85,7 @@ function resetPassword() {
   const p = h("input", { type: "password", minlength: 8, autocomplete: "new-password" });
   app().replaceChildren(h("div", { class: "auth" }, h("form", { class: "panel form", onsubmit: async (e) => {
     e.preventDefault(); const { error } = await sb.auth.updateUser({ password: p.value }); if (error) return toast(error.message);
-    toast("Password updated"); location.href = "/app"; } }, h("h2", {}, "Set a new password"), h("label", { class: "f" }, "New password", p), h("button", { class: "btn dark" }, "Save"))));
+    toast("Password updated"); location.href = appLink(); } }, h("h2", {}, "Set a new password"), h("label", { class: "f" }, "New password", p), h("button", { class: "btn dark" }, "Save"))));
 }
 
 // ---------------------------------------------------------------- onboarding
@@ -95,9 +95,9 @@ async function onboard() {
   const meta = S.user.user_metadata || {};
   const fld = (name, label, v = "", extra = {}) => h("label", { class: "f" }, label, h("input", { name, value: v, ...extra }));
   const slugIn = h("input", { name: "slug", required: true, pattern: "[a-z0-9-]{3,40}", placeholder: "your-name" });
-  const hint = h("div", { class: "small muted" }, `${location.host}/c/…`);
+  const hint = h("div", { class: "small muted" }, cardLink("…").replace(/^https?:\/\//, ""));
   let t; slugIn.oninput = () => { slugIn.value = slugIn.value.toLowerCase().replace(/[^a-z0-9-]/g, "-").replace(/-+/g, "-"); clearTimeout(t); t = setTimeout(checkSlug, 350); };
-  async function checkSlug() { const s = slugIn.value; if (s.length < 3) return; const { data } = await sb.rpc("slug_available", { p_slug: s }); hint.textContent = `${location.host}/c/${s} — ${data ? "available ✓" : "taken, try another"}`; hint.style.color = data ? "var(--ok)" : "var(--bad)"; }
+  async function checkSlug() { const s = slugIn.value; if (s.length < 3) return; const { data } = await sb.rpc("slug_available", { p_slug: s }); hint.textContent = `${cardLink(s).replace(/^https?:\/\//, "")} — ${data ? "available ✓" : "taken, try another"}`; hint.style.color = data ? "var(--ok)" : "var(--bad)"; }
   const f = h("form", { class: "form" },
     inv ? null : fld("org", "Company", meta.company || "", { required: true, autocomplete: "organization" }),
     h("div", { class: "two" }, fld("first", "First name", "", { required: true, autocomplete: "given-name" }), fld("last", "Last name", "", { autocomplete: "family-name" })),
@@ -114,7 +114,7 @@ async function onboard() {
     const { data } = await sb.auth.getSession(); boot(data.session);
   };
   app().replaceChildren(h("div", { class: "auth" }, h("div", { class: "panel" },
-    h("div", { class: "brand", style: { padding: 0 } }, h("img", { src: "/assets/mark.svg", alt: "" }), "wasla"),
+    h("div", { class: "brand", style: { padding: 0 } }, h("img", { src: "assets/mark.svg", alt: "" }), "wasla"),
     h("h2", { style: { fontSize: "26px", fontWeight: 400 } }, inv ? `You're invited to ${inv.org}` : "Set up your card"),
     h("p", { class: "muted small" }, "You can change all of this later."), f,
     h("button", { class: "small muted", onclick: () => sb.auth.signOut() }, "Sign out"))));
@@ -125,7 +125,7 @@ function shell() {
   const items = NAV.filter(([, , adm]) => !adm || isAdmin());
   const link = ([k, label]) => h("a", { href: "#" + k, "data-k": k, class: k === "scan" ? "scanbtn" : "" , html: ICON[k] + `<span>${label}</span>` });
   app().replaceChildren(h("div", { class: "shell" },
-    h("nav", { class: "side" }, h("div", { class: "brand" }, h("img", { src: "/assets/mark.svg", alt: "" }), "wasla"), items.map(link), h("div", { class: "grow" }),
+    h("nav", { class: "side" }, h("div", { class: "brand" }, h("img", { src: "assets/mark.svg", alt: "" }), "wasla"), items.map(link), h("div", { class: "grow" }),
       h("a", { href: cardUrl(), target: "_blank", rel: "noopener", html: ICON.card + "<span>View my card ↗</span>" }),
       h("div", { class: "who" }, h("b", { style: { color: "var(--ink)", fontWeight: 500 } }, S.org.name), h("br"), S.user.email)),
     h("main", { id: "view" }),
@@ -185,7 +185,7 @@ function shareSheet() {
 // ---------------------------------------------------------------- my card editor
 async function cardView(v) {
   const c = S.card; if (!c) return v.replaceChildren(h("p", {}, "No card yet."));
-  const frame = h("iframe", { src: cardUrl() + "?preview=1", title: "Card preview" });
+  const frame = h("iframe", { src: cardUrl() + (cardUrl().includes("?") ? "&" : "?") + "preview=1", title: "Card preview" });
   const inp = (k, label, extra = {}) => h("label", { class: "f" }, label, h(extra.textarea ? "textarea" : "input", { name: k, value: extra.textarea ? null : c[k] ?? "", rows: extra.textarea ? 3 : null, ...extra.attrs }, extra.textarea ? c[k] ?? "" : null));
   const photoBox = h("div", { class: "ph" }, c.photo_path ? h("img", { src: photoUrl(c.photo_path, Date.now()), alt: "" }) : h("div", { class: "empty" }, initials(c.first_name, c.last_name)));
   const file = h("input", { type: "file", accept: "image/*", hidden: true, onchange: (e) => e.target.files[0] && uploadPhoto(e.target.files[0]) });
@@ -222,7 +222,7 @@ async function cardView(v) {
     if (patch.whatsapp === "" && patch.phone) patch.whatsapp = patch.phone;
     if (patch.guide_url && !/^https:\/\//.test(patch.guide_url)) return toast("The download link must start with https://");
     const { data, error } = await sb.from("cards").update(patch).eq("id", c.id).select().single();
-    if (error) return toast(errMsg(error)); S.card = data; toast("Saved"); frame.src = cardUrl() + "?preview=" + Date.now();
+    if (error) return toast(errMsg(error)); S.card = data; toast("Saved"); frame.src = cardUrl() + (cardUrl().includes("?") ? "&" : "?") + "preview=" + Date.now();
   };
   async function uploadPhoto(fileObj) {
     try {
@@ -244,7 +244,7 @@ async function cardView(v) {
       for (const [p, b] of [[path, out.main], [path.replace(/\.jpg$/, ".vcf.jpg"), out.thumb]]) { const { error } = await sb.storage.from("photos").upload(p, b, { contentType: "image/jpeg", upsert: true }); if (error) throw error; }
       const old = c.photo_path; const { data, error } = await sb.from("cards").update({ photo_path: path }).eq("id", c.id).select().single(); if (error) throw error;
       if (old) sb.storage.from("photos").remove([old, old.replace(/\.(\w+)$/, ".vcf.jpg")]);
-      S.card = data; c.photo_path = path; photoBox.replaceChildren(h("img", { src: photoUrl(path), alt: "" })); status.textContent = "Photo updated ✓"; frame.src = cardUrl() + "?preview=" + Date.now();
+      S.card = data; c.photo_path = path; photoBox.replaceChildren(h("img", { src: photoUrl(path), alt: "" })); status.textContent = "Photo updated ✓"; frame.src = cardUrl() + (cardUrl().includes("?") ? "&" : "?") + "preview=" + Date.now();
     } catch (e) { status.textContent = ""; toast(errMsg(e)); }
   }
   v.replaceChildren(header("My card", cardUrl(), h("button", { class: "btn outline sm", onclick: shareSheet }, "Share")),
@@ -255,8 +255,8 @@ async function cardView(v) {
 // ---------------------------------------------------------------- scanner
 let ocrWorker;
 async function ocr(canvas, onStatus) {
-  if (!window.Tesseract) await new Promise((ok, no) => { const s = h("script", { src: "/ocr/tesseract.min.js" }); s.onload = ok; s.onerror = no; document.head.append(s); });
-  if (!ocrWorker) { onStatus("Loading reader (first time only)…"); ocrWorker = await Tesseract.createWorker(["eng", "ara"], 1, { workerPath: "/ocr/worker.min.js", corePath: "/ocr/", langPath: "/ocr/lang", gzip: true }); }
+  if (!window.Tesseract) await new Promise((ok, no) => { const s = h("script", { src: BASE + "ocr/tesseract.min.js" }); s.onload = ok; s.onerror = no; document.head.append(s); });
+  if (!ocrWorker) { onStatus("Loading reader (first time only)…"); ocrWorker = await Tesseract.createWorker(["eng", "ara"], 1, { workerPath: BASE + "ocr/worker.min.js", corePath: BASE + "ocr/", langPath: BASE + "ocr/lang", gzip: true }); }
   onStatus("Reading the card…"); const { data } = await ocrWorker.recognize(canvas); return data.text;
 }
 function scan(v) {
@@ -382,7 +382,7 @@ async function team(v) {
   const invite = async () => {
     if (!seatsLeft) return toast("No free seats. Upgrade your plan in Settings to add people.");
     const { data, error } = await sb.from("invites").insert({ org_id: S.org.id, role: "member", created_by: S.user.id }).select().single(); if (error) return toast(errMsg(error));
-    const url = `${location.origin}/join/${data.code}`; try { await navigator.clipboard.writeText(url); toast("Invite link copied — send it to your colleague"); } catch { toast(url); } route();
+    const url = joinLink(data.code); try { await navigator.clipboard.writeText(url); toast("Invite link copied — send it to your colleague"); } catch { toast(url); } route();
   };
   v.replaceChildren(header("Team", `${mem?.length || 0} of ${S.org.seats || 1} seats used`, h("button", { class: "btn dark sm", onclick: invite }, "Invite someone")),
     h("div", { class: "panel" }, h("div", { class: "list" }, (mem || []).map((m) => { const c = cards?.find((x) => x.user_id === m.user_id) || {};
@@ -393,8 +393,8 @@ async function team(v) {
         m.role !== "owner" && m.user_id !== S.user.id ? h("button", { class: "btn soft sm", onclick: async () => { if (!confirm("Remove this person from the team? Their card stops working.")) return;
           if (c.id) await sb.from("cards").update({ published: false }).eq("id", c.id); const { error } = await sb.from("members").delete().eq("org_id", S.org.id).eq("user_id", m.user_id); if (error) return toast(errMsg(error)); route(); } }, "Remove") : null); }))),
     inv?.length ? h("div", { class: "panel", style: { marginTop: "14px" } }, h("div", { class: "sec" }, "Open invites"), h("div", { class: "list" }, inv.map((i) => h("div", { class: "li" },
-      h("div", { class: "t" }, h("b", { style: { fontFamily: "monospace", fontSize: "13px" } }, `${location.host}/join/${i.code}`), h("span", {}, `Expires ${fmtDate(i.expires_at)}`)),
-      h("button", { class: "btn soft sm", onclick: async () => { try { await navigator.clipboard.writeText(`${location.origin}/join/${i.code}`); toast("Copied"); } catch {} } }, "Copy"),
+      h("div", { class: "t" }, h("b", { style: { fontFamily: "monospace", fontSize: "13px" } }, joinLink(i.code).replace(/^https?:\/\//, "")), h("span", {}, `Expires ${fmtDate(i.expires_at)}`)),
+      h("button", { class: "btn soft sm", onclick: async () => { try { await navigator.clipboard.writeText(joinLink(i.code)); toast("Copied"); } catch {} } }, "Copy"),
       h("button", { class: "btn soft sm", onclick: async () => { await sb.from("invites").delete().eq("code", i.code); route(); } }, "Cancel"))))) : null);
 }
 

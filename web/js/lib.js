@@ -5,6 +5,12 @@ import { SUPABASE_URL, SUPABASE_ANON_KEY } from "./config.js";
 export const sb = createClient(SUPABASE_URL, SUPABASE_ANON_KEY, { auth: { persistSession: true, autoRefreshToken: true } });
 export const FN = (name) => `${SUPABASE_URL}/functions/v1/${name}`;
 export const photoUrl = (path, bust) => path ? `${SUPABASE_URL}/storage/v1/object/public/photos/${path}${bust ? "?v=" + bust : ""}` : "";
+// Pretty links (/c/slug, /join/code) on Netlify; plain files with query strings on static hosts like GitHub Pages.
+export const PRETTY = !/github\.io$|claudeusercontent|localhost/.test(location.hostname);
+export const BASE = new URL(".", document.baseURI).href;
+export const cardLink = (slug) => PRETTY ? `${BASE}c/${slug}` : `${BASE}c.html?s=${slug}`;
+export const joinLink = (code) => PRETTY ? `${BASE}join/${code}` : `${BASE}app.html?join=${code}`;
+export const appLink = (hash = "") => (PRETTY ? `${BASE}app` : `${BASE}app.html`) + hash;
 export const $ = (s, r = document) => r.querySelector(s);
 export const $$ = (s, r = document) => [...r.querySelectorAll(s)];
 

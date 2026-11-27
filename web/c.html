@@ -2,14 +2,15 @@
 <html lang="en" dir="ltr">
 <head>
 <meta charset="utf-8">
+<script>(function(){var p=location.pathname,i=p.search(/\/(c|join)\/[^/]*$/);var b=i>=0?p.slice(0,i+1):(p==="/app"?"/":p.replace(/[^/]*$/,""));document.write('<base href="'+b+'">')})()</script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Digital card · Wasla</title>
 <meta name="theme-color" content="#fbf8f4">
-<link rel="icon" href="/assets/favicon.png">
-<link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
+<link rel="icon" href="assets/favicon.png">
+<link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Geist:wght@300;400;500;600&family=Readex+Pro:wght@300;400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/assets/wasla.css">
+<link rel="stylesheet" href="assets/wasla.css">
 <style>
 body{padding:calc(14px + env(safe-area-inset-top)) 0 calc(28px + env(safe-area-inset-bottom))}
 .wrap{max-width:440px;margin:0 auto;padding:0 18px;display:flex;flex-direction:column;gap:14px}
@@ -71,12 +72,12 @@ html[dir=rtl] .qrfab{right:auto;left:18px}.qrfab svg{width:24px;height:24px}
 </head>
 <body>
 <div id="root" class="center"><span class="spin"></span></div>
-<script src="/js/qrcode.js"></script>
+<script src="js/qrcode.js"></script>
 <script type="module">
-import { sb, FN, photoUrl, h, $, $$, toast, waLink, digits, qrSvg, qrPng, download } from "/js/lib.js";
+import { cardLink, sb, FN, photoUrl, h, $, $$, toast, waLink, digits, qrSvg, qrPng, download } from "./js/lib.js";
 
 const slug = (location.pathname.split("/c/")[1] || new URLSearchParams(location.search).get("s") || "").split("/")[0].toLowerCase();
-const here = `${location.origin}/c/${slug}`;
+const here = cardLink(slug);
 const T = {
   en: { save: "+ Save contact", swap: "Swap details", partner: "", swapH: "Send me your details", swapP: "No paper card needed — I'll follow up after we meet.",
     name: "Your name", company: "Company", role: "Job title", phone: "Mobile / WhatsApp", email: "Email", ints: "Interested in", note: "Anything else?",
@@ -135,7 +136,7 @@ function render() {
         walletOk ? h("a", { class: "wallet", href: `${FN("wallet-pass")}?slug=${encodeURIComponent(C.slug)}&site=${encodeURIComponent(here)}`, html: icons.apple + `<span>${t.wallet}</span>` }) : null,
         C.guide_url && /^https:\/\//.test(C.guide_url) ? h("a", { class: "guide", href: C.guide_url, target: "_blank", rel: "noopener" }, h("span", {}, C.guide_label || "Download"), h("span", {}, t.get)) : null,
         (ar && C.bio_ar) || C.bio ? h("p", { class: "muted small", style: { padding: "0 6px" } }, (ar && C.bio_ar) || C.bio) : null,
-        C.plan === "free" || !C.plan ? h("footer", {}, t.made, " ", h("a", { href: "/" }, h("b", {}, "wasla"))) : null)),
+        C.plan === "free" || !C.plan ? h("footer", {}, t.made, " ", h("a", { href: "./" }, h("b", {}, "wasla"))) : null)),
     h("button", { class: "qrfab", type: "button", "aria-label": "QR", onclick: openQR, html: icons.qr }),
     buildQR(t));
   document.title = `${C.first_name} ${C.last_name} · ${C.company || C.org_name || "Wasla"}`;
@@ -186,7 +187,7 @@ function openQR() { $("#qrbox").innerHTML = qrSvg(here); $("#ov").classList.add(
 
 (async () => {
   const { data, error } = await sb.rpc("public_card", { p_slug: slug });
-  if (error || !data) { $("#root").replaceChildren(h("div", {}, h("h2", {}, T[lang].notFound), h("p", { class: "muted", style: { marginTop: "8px" } }, h("a", { href: "/" }, "wasla")))); return; }
+  if (error || !data) { $("#root").replaceChildren(h("div", {}, h("h2", {}, T[lang].notFound), h("p", { class: "muted", style: { marginTop: "8px" } }, h("a", { href: "./" }, "wasla")))); return; }
   C = data; C._v = Date.now() - (Date.now() % 600000);
   try { walletOk = (await fetch(`${FN("wallet-pass")}?check=1`)).status === 204; } catch (e) {}
   render(); if (location.hash === "#qr") openQR();
