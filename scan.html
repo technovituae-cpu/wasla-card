@@ -1,0 +1,363 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Card scanner · Technova</title>
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#fbf8f4">
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=Readex+Pro:wght@400;500&display=swap" rel="stylesheet">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Scan card">
+<style>
+:root{--navy:#1f2421;--navy-2:#1f2421;--ink:#1f2421;--orange:#1f2421;--cyan:#657166;--mint:#daebe3;--grad:#daebe3;
+  --bg:#fbf8f4;--muted:#5c635e;--line:#e6e2da;--wa:#657166}
+*{box-sizing:border-box;margin:0;padding:0}
+html{-webkit-text-size-adjust:100%;overflow-x:hidden}
+body{font-family:Geist,"Readex Pro",system-ui,-apple-system,sans-serif;background:var(--bg);color:var(--ink);line-height:1.5;padding-bottom:calc(30px + env(safe-area-inset-bottom))}
+button{font:inherit;cursor:pointer;border:0;background:none;color:inherit}
+a{color:inherit;text-decoration:none}
+.wrap{max-width:520px;margin:0 auto;padding:0 16px}
+header{background:var(--bg);color:var(--ink);padding:calc(14px + env(safe-area-inset-top)) 0 6px}
+header .wrap{display:flex;justify-content:space-between;align-items:center}
+header h1{font-size:18px}
+header small{color:var(--muted);font-size:12.5px;display:block}
+.pill{border:1px solid #cfd6c4;background:#fff;border-radius:999px;padding:6px 12px;font-size:13px;font-weight:600}
+.box{background:#fff;border-radius:32px;padding:18px;margin-top:14px;box-shadow:0 10px 30px rgba(31,36,33,.08)}
+.shoot{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;border:2px dashed #C9CEE6;border-radius:18px;padding:26px 14px;text-align:center;cursor:pointer;background:#FAFBFE}
+.shoot .ic{width:62px;height:62px;border-radius:50%;background:var(--mint);display:grid;place-items:center;color:var(--ink)}
+.shoot .ic svg{width:30px;height:30px}
+.shoot b{font-size:17px;color:var(--navy)}
+.shoot span{font-size:13px;color:var(--muted)}
+.shoot input{display:none}
+#preview{display:none;width:100%;border-radius:14px;margin-top:12px;max-height:240px;object-fit:contain;background:#111}
+.status{display:none;align-items:center;gap:10px;margin-top:12px;font-size:14px;color:var(--muted)}
+.spin{width:18px;height:18px;border:3px solid #DDE1F0;border-top-color:var(--orange);border-radius:50%;animation:s 0.8s linear infinite}
+@keyframes s{to{transform:rotate(360deg)}}
+.bar{height:6px;background:#EEF0F7;border-radius:6px;overflow:hidden;flex:1}
+.bar i{display:block;height:100%;width:0;background:var(--grad);transition:width .2s}
+h2{font-size:17px;color:var(--navy);margin-bottom:10px}
+form{display:grid;gap:10px}
+label{display:grid;gap:4px;font-size:12.5px;font-weight:600;color:var(--navy)}
+input,textarea,select{font:inherit;font-size:16px;font-weight:400;color:var(--ink);border:1.5px solid var(--line);border-radius:12px;padding:11px 12px;background:#FAFBFE;width:100%;min-width:0}
+input:focus,textarea:focus,select:focus{outline:none;border-color:var(--cyan);background:#fff}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.row2>*{min-width:0}
+.btn{display:flex;align-items:center;justify-content:center;gap:9px;width:100%;border-radius:999px;padding:14px;font-weight:500;font-size:15.5px}
+.btn svg{width:20px;height:20px;flex:none}
+.b-or{background:#1f2421;color:#fff}
+.b-wa{background:#daebe3;color:#1f2421}
+.b-nv{background:var(--navy);color:#fff}
+.b-gh{background:#fff;color:var(--navy);border:1.5px solid var(--line)}
+.acts{display:grid;gap:10px;margin-top:6px}
+.seg{display:flex;background:#EEF0F7;border-radius:12px;padding:4px;gap:4px}
+.seg button{flex:1;padding:8px;border-radius:9px;font-size:13.5px;font-weight:600;color:var(--muted)}
+.seg button.on{background:#fff;color:var(--navy);box-shadow:0 1px 4px rgba(0,0,0,.08)}
+.msg{font-size:13px;color:var(--muted);background:#F7F8FC;border-radius:12px;padding:10px 12px;white-space:pre-wrap;border:1px solid var(--line)}
+.msg[dir=rtl]{font-family:Cairo,Poppins,sans-serif}
+.done{font-size:12px;font-weight:700;color:#1E8E4E;display:none}
+.list{display:grid;gap:8px}
+.item{display:flex;justify-content:space-between;gap:10px;align-items:center;padding:10px 12px;border:1px solid var(--line);border-radius:12px;font-size:13.5px}
+.item b{display:block;color:var(--navy)}
+.item small{color:var(--muted)}
+.item .tags{display:flex;gap:4px}
+.tag{font-size:10.5px;font-weight:700;border-radius:6px;padding:2px 6px;background:#EEF0FF;color:var(--navy)}
+.tag.ok{background:#E3F7EC;color:#1E8E4E}
+.empty{color:var(--muted);font-size:13.5px}
+.raw{font-size:12px;color:var(--muted)}
+.raw summary{cursor:pointer}
+.raw pre{white-space:pre-wrap;margin-top:6px;font-family:inherit}
+.hint{font-size:12px;color:var(--muted)}
+.toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--ink);color:#fff;padding:10px 16px;border-radius:12px;font-size:14px;opacity:0;transition:.25s;z-index:9;pointer-events:none}
+.toast.on{opacity:1}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+  <div><h1 style="font-weight:500;letter-spacing:-.5px">Scan a card</h1><small id="sub">Snap a business card · save · follow up</small></div>
+  <a class="pill" href="./" style="color:var(--ink)">My card</a>
+</div></header>
+
+<main class="wrap">
+  <!-- 1. Photo -->
+  <div class="box">
+    <label class="shoot" id="shoot">
+      <input type="file" id="file" accept="image/*" capture="environment">
+      <span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg></span>
+      <b>Take a photo of the card</b>
+      <span>Fill the frame, good light, card flat. English & Arabic.</span>
+    </label>
+    <img id="preview" alt="">
+    <div class="status" id="status"><div class="spin"></div><span id="stTxt">Reading the card…</span><div class="bar"><i id="prog"></i></div></div>
+  </div>
+
+  <!-- 2. Details -->
+  <div class="box" id="detailsBox">
+    <h2>Client details</h2>
+    <form id="f" autocomplete="off">
+      <div class="row2">
+        <label>First name<input name="first"></label>
+        <label>Last name<input name="last"></label>
+      </div>
+      <label>Company<input name="company"></label>
+      <label>Job title<input name="title"></label>
+      <label>Mobile / WhatsApp<input name="phone" type="tel" inputmode="tel" placeholder="+971"></label>
+      <label>Other phone<input name="phone2" type="tel" inputmode="tel"></label>
+      <label>Email<input name="email" type="email" inputmode="email"></label>
+      <label>Website<input name="website" inputmode="url"></label>
+      <div class="row2">
+        <label>Met at<input name="event"></label>
+        <label>Interested in
+          <select name="interest">
+            <option value="">—</option>
+            <option>Odoo ERP</option><option>UAE e-invoicing</option><option>AI & automation</option>
+            <option>Integrations</option><option>Support / AMC</option><option>Partnership</option>
+          </select>
+        </label>
+      </div>
+      <label>My notes<textarea name="notes" rows="2" placeholder="What did you talk about? Next step?"></textarea></label>
+      <details class="raw" id="rawBox" hidden><summary>Text read from the card</summary><pre id="raw"></pre></details>
+    </form>
+  </div>
+
+  <!-- 3. Actions -->
+  <div class="box">
+    <h2>Save & follow up</h2>
+    <div class="acts">
+      <button class="btn b-or" id="saveVcf" type="button">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M19 8v6M22 11h-6"/></svg>
+        Save to my phone contacts</button>
+      <div class="hint">Saved contacts also show up in your WhatsApp automatically.</div>
+
+      <div style="margin-top:6px"><div class="seg" id="langSeg"><button type="button" data-l="en" class="on">English message</button><button type="button" data-l="ar">رسالة بالعربية</button></div></div>
+      <div class="msg" id="msgPrev"></div>
+
+      <a class="btn b-wa" id="waBtn" target="_blank" rel="noopener">
+        <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2z"/></svg>
+        Send WhatsApp confirmation</a>
+      <a class="btn b-nv" id="mailBtn">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-10 6L2 7"/></svg>
+        Send email confirmation</a>
+      <div class="hint">WhatsApp and Mail open with the message ready. You just press Send.</div>
+      <button class="btn b-gh" id="logBtn" type="button">Save to my GITEX list & start next card</button>
+    </div>
+  </div>
+
+  <!-- 4. List -->
+  <div class="box">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
+      <h2 style="margin:0">My GITEX list <span id="count" style="color:var(--muted);font-weight:400"></span></h2>
+      <button class="pill" style="color:var(--navy);border-color:var(--line)" id="csvBtn" type="button">Export CSV</button>
+    </div>
+    <div class="list" id="list"></div>
+    <div class="hint" style="margin-top:10px">The CSV imports straight into Odoo CRM (Leads → Import). This list is kept on this phone only.</div>
+  </div>
+</main>
+<div class="toast" id="toast"></div>
+
+<script src="ocr/tesseract.min.js"></script>
+<script>
+(async function(){
+const $ = s => document.querySelector(s);
+const toast = m => { const t=$('#toast'); t.textContent=m; t.classList.add('on'); setTimeout(()=>t.classList.remove('on'),1800); };
+
+/* ---------- my details: read from the config in index.html (one place to edit) ---------- */
+let ME = {firstName:'Abdelrahman', lastName:'Elsayad', nameAr:'عبدالرحمن الصياد', title:'Chief Growth Officer', titleAr:'الرئيس التنفيذي للنمو',
+  company:'Technova Information Technology L.L.C', companyAr:'تكنوفا لتقنية المعلومات', email:'abdelrahman@tech-novame.com',
+  phone:'', website:'https://tech-novame.com', event:'GITEX Global 2026', cardUrl:''};
+try{
+  const h = await (await fetch('index.html',{cache:'no-store'})).text();
+  const m = h.match(/<script type="application\/json" id="config">([\s\S]*?)<\/script>/);
+  if(m) ME = Object.assign(ME, JSON.parse(m[1]));
+}catch(e){}
+const myCard = ME.cardUrl || new URL('./', location.href).href;
+const f = $('#f');
+f.event.value = ME.event;
+
+/* ---------- OCR ---------- */
+let worker = null, photoData = '';
+async function getWorker(){
+  if(worker) return worker;
+  worker = await Tesseract.createWorker(['eng','ara'], 1, {
+    workerPath: 'ocr/worker.min.js', corePath: 'ocr/', langPath: 'ocr/lang', gzip: true,
+    logger: m => { if(m.status==='recognizing text') $('#prog').style.width = Math.round(m.progress*100)+'%'; }
+  });
+  return worker;
+}
+function loadImg(file){ return new Promise((ok,no)=>{ const i=new Image(); i.onload=()=>ok(i); i.onerror=no; i.src=URL.createObjectURL(file); }); }
+function draw(img, max, gray){
+  const s = Math.min(1, max/Math.max(img.naturalWidth,img.naturalHeight));
+  const c=document.createElement('canvas'); c.width=Math.round(img.naturalWidth*s); c.height=Math.round(img.naturalHeight*s);
+  const g=c.getContext('2d'); g.drawImage(img,0,0,c.width,c.height);
+  if(gray){ const d=g.getImageData(0,0,c.width,c.height), p=d.data;
+    for(let i=0;i<p.length;i+=4){ let v=.3*p[i]+.59*p[i+1]+.11*p[i+2]; v=(v-128)*1.35+128; v=v<0?0:v>255?255:v; p[i]=p[i+1]=p[i+2]=v; }
+    g.putImageData(d,0,0); }
+  return c;
+}
+$('#file').addEventListener('change', async e=>{
+  const file=e.target.files[0]; if(!file) return;
+  const img = await loadImg(file);
+  $('#preview').src = img.src; $('#preview').style.display='block';
+  photoData = draw(img, 480, false).toDataURL('image/jpeg', .72);
+  $('#status').style.display='flex'; $('#stTxt').textContent='Reading the card…'; $('#prog').style.width='0';
+  try{
+    const w = await getWorker();
+    const { data } = await w.recognize(draw(img, 1800, true));
+    const parsed = parseCard(data.text);
+    fill(parsed); $('#raw').textContent = data.text.trim(); $('#rawBox').hidden=false;
+    $('#stTxt').textContent = 'Done. Check the details below.'; $('#prog').style.width='100%';
+    setTimeout(()=>{ $('#status').style.display='none'; }, 1500);
+    $('#detailsBox').scrollIntoView({behavior:'smooth'});
+  }catch(err){
+    $('#stTxt').textContent = 'Could not read the card. Type the details below.';
+  }
+  e.target.value='';
+});
+
+/* ---------- parse the recognised text ---------- */
+function normPhone(s){
+  let d = s.replace(/[^\d+]/g,'');
+  if(d.startsWith('00')) d = '+'+d.slice(2);
+  if(/^05\d{8}$/.test(d)) d = '+971'+d.slice(1);          // UAE mobile 05x
+  if(/^0[1-9]\d{7}$/.test(d)) d = '+971'+d.slice(1);       // UAE landline 0x
+  if(/^5\d{8}$/.test(d)) d = '+971'+d;
+  if(/^9715\d{8}$/.test(d) || /^9665\d{8}$/.test(d)) d = '+'+d;
+  return d;
+}
+function parseCard(text){
+  const out = {first:'',last:'',company:'',title:'',phone:'',phone2:'',email:'',website:''};
+  const lines = text.split(/\n/).map(l=>l.replace(/[|•·]+/g,' ').replace(/\s+/g,' ').trim()).filter(l=>l.length>1);
+  const all = lines.join('\n');
+  const em = all.match(/[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}/); if(em) out.email = em[0].toLowerCase();
+  const web = all.match(/\b(?:https?:\/\/)?(?:www\.)?[a-z0-9-]+(?:\.[a-z0-9-]+)*\.(?:com|ae|net|org|io|co|sa|me|biz|info|tech|ai)(?:\/\S*)?\b/i);
+  if(web && (!out.email || !out.email.endsWith(web[0].replace(/^(https?:\/\/)?(www\.)?/i,'').toLowerCase()) || /www|http/i.test(web[0]))) out.website = web[0];
+  if(!out.website && out.email && !/gmail|hotmail|yahoo|outlook|icloud|live\./i.test(out.email)) out.website = 'www.'+out.email.split('@')[1];
+  // phones: prefer mobiles (+971 5x, 05x) for WhatsApp
+  const phones = [];
+  for(const l of lines){
+    if(/@/.test(l)) continue;
+    const ms = l.match(/(?:\+|00)?\(?\d[\d\s().-]{7,}\d/g) || [];
+    for(const m of ms){ const d=m.replace(/\D/g,''); if(d.length>=8 && d.length<=15){ const isFax=/fax|ف/i.test(l.slice(0,l.indexOf(m))); phones.push({n:normPhone(m), mob:/(^\+9715|^\+9665|^\+9665|^\+20 ?1|^\+201)/.test(normPhone(m)) || /mob|cell|m[:.]|whatsapp|جوال|موبايل/i.test(l), fax:isFax}); } }
+  }
+  const good = phones.filter(p=>!p.fax);
+  good.sort((a,b)=>b.mob-a.mob);
+  if(good[0]) out.phone = good[0].n;
+  if(good[1] && good[1].n!==good[0].n) out.phone2 = good[1].n;
+  // company / title / name
+  const coRe = /\b(l\.?\s?l\.?\s?c|llc|fze|fzco|fz-?llc|dmcc|ltd|limited|inc|group|trading|company|co\.|corp|holding|industries|solutions|technologies|services|consult\w*|establishment|est\.?)\b|ش\.?ذ\.?م\.?م|شركة|مؤسسة|ذ\.م\.م/i;
+  const tiRe = /\b(ceo|cfo|coo|cto|cio|cmo|chief|founder|co-founder|owner|partner|president|vice|vp|director|head|manager|lead|officer|engineer|consultant|executive|specialist|accountant|sales|marketing|operations|procurement|purchas\w*|analyst|coordinator|supervisor|architect|developer|advisor|representative|gm|md)\b|مدير|رئيس|مهندس|مسؤول|محاسب|مستشار|مالك/i;
+  const junk = l => /@|www\.|https?:|\.com|\.ae|\d{4,}|p\.?o\.? ?box|street|road|tower|floor|office|building|dubai|abu dhabi|sharjah|ajman|uae|u\.a\.e|saudi|tel|phone|mob|fax|ص\.ب|دبي|الشارقة|أبوظبي/i.test(l);
+  const co = lines.find(l=>coRe.test(l) && !junk(l)); if(co) out.company = co;
+  const ti = lines.find(l=>tiRe.test(l) && l!==co && !junk(l) && l.length<60); if(ti) out.title = ti;
+  const nameLine = lines.find(l=> l!==co && l!==ti && !junk(l) && !coRe.test(l) && !tiRe.test(l) &&
+      ( /^[A-Z][a-zA-Z'’.-]+(?: [A-Z][a-zA-Z'’.-]+){1,3}$/.test(l) || /^[A-Z][A-Z'’.-]+(?: [A-Z][A-Z'’.-]+){1,3}$/.test(l) || /^[\u0600-\u06FF ]{5,30}$/.test(l) ));
+  if(nameLine){
+    const parts = nameLine.split(' ');
+    const cap = w => /^[A-Z'’.-]+$/.test(w) && w.length>2 ? w[0]+w.slice(1).toLowerCase() : w;
+    out.first = cap(parts[0]); out.last = parts.slice(1).map(cap).join(' ');
+  }
+  if(!out.company && out.website){ const dom = out.website.replace(/^(https?:\/\/)?(www\.)?/i,'').split('.')[0]; out.company = dom.charAt(0).toUpperCase()+dom.slice(1); }
+  return out;
+}
+window.parseCard = parseCard;
+function fill(p){ for(const k in p) if(f[k]) f[k].value = p[k] || ''; render(); }
+
+/* ---------- messages ---------- */
+let lang = 'en';
+const data = () => Object.fromEntries(new FormData(f));
+function msg(d){
+  const first = d.first || '';
+  const intr = d.interest;
+  if(lang==='ar'){
+    const evAr = (!d.event || d.event===ME.event) ? 'جيتكس جلوبال 2026' : d.event;
+    return `مرحباً ${first}،\n\nسعدت بلقائك في ${evAr}. معك ${ME.nameAr} من ${ME.companyAr}، شريك Odoo الفضي في دبي.\n\n`+
+      (intr ? `كما اتفقنا، سأتابع معك بخصوص ${({ 'Odoo ERP':'نظام Odoo ERP','UAE e-invoicing':'الفوترة الإلكترونية','AI & automation':'الذكاء الاصطناعي والأتمتة','Integrations':'الربط والتكامل','Support / AMC':'الدعم والصيانة','Partnership':'الشراكة'})[intr]||intr}.\n\n` : '') +
+      `هذه بطاقتي لحفظ بياناتي:\n${myCard}\n\nمع تحياتي،\n${ME.nameAr}`;
+  }
+  return `Hi ${first},\n\nGreat meeting you at ${d.event || 'GITEX'}! This is ${ME.firstName} ${ME.lastName}, ${ME.title} at Technova, Odoo Silver Partner in Dubai.\n\n`+
+    (intr ? `As discussed, I'll follow up with you on ${intr}.\n\n` : '') +
+    `Here's my card so you have my details:\n${myCard}\n\nBest regards,\n${ME.firstName} ${ME.lastName}\n${ME.company}`;
+}
+function waNumber(p){ return (p||'').replace(/\D/g,''); }
+function render(){
+  const d = data(), m = msg(d);
+  const pv = $('#msgPrev'); pv.textContent = m; pv.dir = lang==='ar'?'rtl':'ltr';
+  const n = waNumber(d.phone);
+  const wa = $('#waBtn'); wa.href = n ? `https://wa.me/${n}?text=${encodeURIComponent(m)}` : '#'; wa.style.opacity = n?1:.45;
+  const subj = lang==='ar' ? `سعدت بلقائك في ${d.event||'جيتكس'} – تكنوفا` : `Great meeting you at ${d.event||'GITEX'} – Technova`;
+  const mb = $('#mailBtn'); mb.href = d.email ? `mailto:${d.email}?subject=${encodeURIComponent(subj)}&body=${encodeURIComponent(m)}` : '#'; mb.style.opacity = d.email?1:.45;
+}
+f.addEventListener('input', render);
+$('#langSeg').addEventListener('click', e=>{ const b=e.target.closest('button'); if(!b) return; lang=b.dataset.l;
+  document.querySelectorAll('#langSeg button').forEach(x=>x.classList.toggle('on',x===b)); render(); });
+let sent = {wa:false, mail:false, saved:false};
+$('#waBtn').addEventListener('click', e=>{ if(!waNumber(data().phone)){ e.preventDefault(); toast('Add the client\'s mobile number first'); } else sent.wa=true; });
+$('#mailBtn').addEventListener('click', e=>{ if(!data().email){ e.preventDefault(); toast('Add the client\'s email first'); } else sent.mail=true; });
+
+/* ---------- vCard for the client ---------- */
+const esc = s => String(s||'').replace(/\\/g,'\\\\').replace(/,/g,'\\,').replace(/;/g,'\\;').replace(/\n/g,'\\n');
+function vcard(d){
+  const L=['BEGIN:VCARD','VERSION:3.0',`N:${esc(d.last)};${esc(d.first)};;;`,`FN:${esc((d.first+' '+d.last).trim()||d.company)}`];
+  if(d.company) L.push(`ORG:${esc(d.company)}`);
+  if(d.title) L.push(`TITLE:${esc(d.title)}`);
+  if(d.phone) L.push(`TEL;TYPE=CELL,VOICE:${d.phone.replace(/[^\d+]/g,'')}`);
+  if(d.phone2) L.push(`TEL;TYPE=WORK,VOICE:${d.phone2.replace(/[^\d+]/g,'')}`);
+  if(d.email) L.push(`EMAIL;TYPE=INTERNET,WORK:${d.email}`);
+  if(d.website) L.push(`URL:${/^https?:/.test(d.website)?d.website:'https://'+d.website}`);
+  const note = [`Met at ${d.event||'GITEX'} (${new Date().toLocaleDateString('en-GB')})`, d.interest?`Interested in: ${d.interest}`:'', d.notes].filter(Boolean).join('. ');
+  L.push(`NOTE:${esc(note)}`);
+  if(photoData) L.push('PHOTO;ENCODING=b;TYPE=JPEG:'+photoData.split(',')[1]);
+  L.push('END:VCARD');
+  return L.join('\r\n')+'\r\n';
+}
+$('#saveVcf').addEventListener('click', ()=>{
+  const d=data(); if(!(d.first||d.last||d.company)){ toast('Add a name or company first'); return; }
+  const blob = new Blob([vcard(d)], {type:'text/vcard'});
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob);
+  a.download = `${(d.first+' '+d.last).trim()||d.company}.vcf`.replace(/[\\/:*?"<>|]/g,'');
+  document.body.append(a); a.click(); a.remove(); sent.saved=true;
+  toast('Opening Contacts… tap Save / Add');
+});
+
+/* ---------- my GITEX list (on this phone) ---------- */
+const KEY='tn-gitex-leads';
+const load = () => { try{ return JSON.parse(localStorage.getItem(KEY)||'[]'); }catch(e){ return []; } };
+const store = v => { try{ localStorage.setItem(KEY, JSON.stringify(v)); }catch(e){} };
+function drawList(){
+  const L = load(), box=$('#list'); box.textContent=''; $('#count').textContent = L.length?`(${L.length})`:'';
+  if(!L.length){ box.append(Object.assign(document.createElement('div'),{className:'empty',textContent:'No cards yet. Scan your first one above.'})); return; }
+  L.slice().reverse().forEach(x=>{
+    const it=document.createElement('div'); it.className='item';
+    const l=document.createElement('div'); const b=document.createElement('b'); b.textContent=(x.first+' '+x.last).trim()||x.company;
+    const s=document.createElement('small'); s.textContent=[x.title,x.company].filter(Boolean).join(' · ');
+    l.append(b,s);
+    const t=document.createElement('div'); t.className='tags';
+    [['Saved',x.saved],['WA',x.wa],['Email',x.mail]].forEach(([n,v])=>{ const g=document.createElement('span'); g.className='tag'+(v?' ok':''); g.textContent=(v?'✓ ':'')+n; t.append(g); });
+    it.append(l,t); box.append(it);
+  });
+}
+$('#logBtn').addEventListener('click', ()=>{
+  const d=data(); if(!(d.first||d.last||d.company)){ toast('Nothing to save yet'); return; }
+  const L=load(); L.push(Object.assign({}, d, sent, {at:new Date().toISOString()})); store(L); drawList();
+  f.reset(); f.event.value = d.event; photoData=''; $('#preview').style.display='none'; $('#rawBox').hidden=true;
+  sent = {wa:false, mail:false, saved:false}; render(); window.scrollTo({top:0,behavior:'smooth'}); toast('Saved to your list');
+});
+$('#csvBtn').addEventListener('click', ()=>{
+  const L=load(); if(!L.length){ toast('List is empty'); return; }
+  const cols=[['Opportunity',x=>`${x.event||'GITEX'} – ${x.company||(x.first+' '+x.last)}`],['Contact Name',x=>(x.first+' '+x.last).trim()],['Company Name',x=>x.company],['Job Position',x=>x.title],
+    ['Email',x=>x.email],['Phone',x=>x.phone],['Mobile',x=>x.phone2],['Website',x=>x.website],['Tags',x=>[x.event,x.interest].filter(Boolean).join(',')],
+    ['Notes',x=>x.notes],['Scanned At',x=>x.at],['WhatsApp sent',x=>x.wa?'Yes':'No'],['Email sent',x=>x.mail?'Yes':'No']];
+  const q=v=>`"${String(v??'').replace(/"/g,'""')}"`;
+  const csv='\uFEFF'+[cols.map(c=>q(c[0])).join(','), ...L.map(x=>cols.map(c=>q(c[1](x))).join(','))].join('\r\n');
+  const a=document.createElement('a'); a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'})); a.download=`gitex-leads-${new Date().toISOString().slice(0,10)}.csv`;
+  document.body.append(a); a.click(); a.remove();
+});
+
+render(); drawList();
+// warm up the reader in the background so the first scan is fast
+setTimeout(()=>{ getWorker().catch(()=>{}); }, 1200);
+})();
+</script>
+</body>
+</html>
