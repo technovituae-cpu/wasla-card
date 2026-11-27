@@ -10,7 +10,7 @@
 <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Geist:wght@300;400;500;600&family=Readex+Pro:wght@300;400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="assets/wasla.css?v=8">
+<link rel="stylesheet" href="assets/wasla.css?v=9">
 <style>
 body{padding:calc(14px + env(safe-area-inset-top)) 0 calc(28px + env(safe-area-inset-bottom))}
 .wrap{max-width:440px;margin:0 auto;padding:0 18px;display:flex;flex-direction:column;gap:14px}
@@ -108,9 +108,9 @@ body.glass .photo{background:rgba(255,255,255,.35)} body.glass .classic .av{bord
 <body>
 <div class="bgfx" aria-hidden="true"><i></i><i></i><i></i></div>
 <div id="root" class="center"><span class="spin"></span></div>
-<script src="js/qrcode.js?v=8"></script>
+<script src="js/qrcode.js?v=9"></script>
 <script type="module">
-import { cardLink, sb, FN, photoUrl, h, $, $$, toast, waLink, digits, qrSvg, qrPng, download } from "./js/lib.js?v=8";
+import { cardLink, sb, FN, photoUrl, h, $, $$, toast, waLink, digits, qrSvg, qrPng, download } from "./js/lib.js?v=9";
 
 const slug = (location.pathname.split("/c/")[1] || new URLSearchParams(location.search).get("s") || "").split("/")[0].toLowerCase();
 const here = cardLink(slug);

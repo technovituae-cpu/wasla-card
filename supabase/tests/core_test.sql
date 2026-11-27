@@ -87,4 +87,13 @@ select t_as('33333333-3333-3333-3333-333333333333');
 do $$ begin perform create_card((select id from orgs limit 1),'hacker-card'); raise exception 'should fail'; exception when others then if sqlerrm <> 'forbidden' then raise; end if; end $$;
 \echo PASS stranger cannot create card
 reset role;
+-- website orders
+set role anon;
+select (submit_inquiry('{"name":"Omar","company":"Gulf Co","phone":"+971500000000","plan":"teams","seats":12,"nfc_qty":12}'::jsonb)->>'ok')='true' as iq \gset
+\if :iq \echo PASS submit_inquiry \else \echo FAIL submit_inquiry \endif
+do $$ begin perform submit_inquiry('{"name":"x"}'::jsonb); raise exception 'should fail'; exception when others then if sqlerrm <> 'missing_fields' then raise; end if; end $$;
+\echo PASS inquiry needs contact
+do $$ begin perform count(*) from inquiries; raise exception 'should fail'; exception when insufficient_privilege then null; end $$;
+\echo PASS anon cannot read inquiries
+reset role;
 \echo DONE
