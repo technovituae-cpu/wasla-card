@@ -1,6 +1,6 @@
 // Wasla dashboard: sign-in, onboarding, card editor, scanner, leads, team, events, settings.
-import { cardLink, joinLink, appLink, BASE, sb, FN, photoUrl, h, $, $$, toast, waLink, digits, qrSvg, qrPng, download, leadVcard, parseCard, loadImg, canvasOf, toBlob, composePortrait, cropPortrait } from "./lib.js?v=12";
-import { SUPABASE_ANON_KEY } from "./config.js?v=12";
+import { cardLink, joinLink, appLink, BASE, sb, FN, photoUrl, h, $, $$, toast, waLink, digits, qrSvg, qrPng, download, leadVcard, parseCard, loadImg, canvasOf, toBlob, composePortrait, cropPortrait } from "./lib.js?v=13";
+import { SUPABASE_ANON_KEY } from "./config.js?v=13";
 
 const S = { user: null, org: null, role: "member", card: null, settings: null, events: [], fx: {} };
 const isAdmin = () => S.role === "owner" || S.role === "admin";
@@ -335,7 +335,7 @@ const THEME_SW = [["glass", "#f8f7f4", "#d9d9d4"], ["sage", "#657166", "#daebe3"
 function buildStylePanel(c, save) {
   const tile = ([k, n, svg]) => h("button", { type: "button", class: "styletile" + (c.layout === k ? " on" : ""), onclick: (e) => { $$(".styletile", wrap).forEach((x) => x.classList.remove("on")); e.currentTarget.classList.add("on"); save({ layout: k }); } },
     h("span", { html: `<svg viewBox="0 0 48 60" width="48" height="60">${svg}</svg>` }), h("span", { class: "small" }, n));
-  const sw = ([k, a, b]) => h("button", { type: "button", title: k, class: "swatch" + (c.theme === k ? " on" : ""), style: { background: `linear-gradient(135deg, ${a} 50%, ${b} 50%)` }, onclick: (e) => { $$(".swatch", wrap).forEach((x) => x.classList.remove("on")); e.currentTarget.classList.add("on"); save({ theme: k }); } });
+  const sw = ([k, a, b]) => h("button", { type: "button", title: k, class: "swatch" + (c.theme === k ? " on" : ""), style: { background: `linear-gradient(135deg, ${a} 50%, ${b} 50%)` }, onclick: (e) => { $$(".swatch", wrap).forEach((x) => x.classList.remove("on")); e.currentTarget.classList.add("on"); acc.value = a; save({ theme: k, accent: "" }); } });
   const acc = h("input", { type: "color", value: c.accent || "#657166", style: { width: "44px", height: "36px", padding: "2px", borderRadius: "10px" }, onchange: (e) => save({ accent: e.target.value }) });
   const wrap = h("div", { class: "panel form" }, h("div", { class: "sec" }, "Design"),
     h("div", { class: "row", style: { gap: "8px" } }, LAYOUTS.map(tile)),
