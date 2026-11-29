@@ -1,6 +1,6 @@
 // Wasla dashboard: sign-in, onboarding, card editor, scanner, leads, team, events, settings.
-import { cardLink, joinLink, appLink, BASE, sb, FN, photoUrl, h, $, $$, toast, waLink, digits, qrSvg, qrPng, download, leadVcard, parseCard, loadImg, canvasOf, toBlob, composePortrait, cropPortrait } from "./lib.js?v=10";
-import { SUPABASE_ANON_KEY } from "./config.js?v=10";
+import { cardLink, joinLink, appLink, BASE, sb, FN, photoUrl, h, $, $$, toast, waLink, digits, qrSvg, qrPng, download, leadVcard, parseCard, loadImg, canvasOf, toBlob, composePortrait, cropPortrait } from "./lib.js?v=11";
+import { SUPABASE_ANON_KEY } from "./config.js?v=11";
 
 const S = { user: null, org: null, role: "member", card: null, settings: null, events: [], fx: {} };
 const isAdmin = () => S.role === "owner" || S.role === "admin";
@@ -281,7 +281,11 @@ async function cardView(v) {
       const old = c.photo_path; const { data, error } = await sb.from("cards").update({ photo_path: path }).eq("id", c.id).select().single(); if (error) throw error;
       if (old) sb.storage.from("photos").remove([old, old.replace(/\.(\w+)$/, ".vcf.jpg")]);
       Object.assign(c, data); S.card = c; photoBox.replaceChildren(h("img", { src: photoUrl(path), alt: "" })); status.textContent = "Photo updated ✓"; frame.src = cardUrl() + (cardUrl().includes("?") ? "&" : "?") + "preview=" + Date.now();
-    } catch (e) { status.textContent = ""; toast(errMsg(e)); }
+    } catch (e) {
+      status.textContent = "";
+      const bad = e instanceof Event || /decode|load/i.test(e?.message || "");
+      toast(bad ? "This photo format can't be read here. Please choose a JPG or PNG photo." : "Couldn't upload the photo: " + errMsg(e));
+    }
   }
   const KIND = { business: "Business", personal: "Personal", event: "Event" };
   const switcher = h("select", { style: { maxWidth: "240px" }, onchange: (e) => { if (e.target.value === "__new") { e.target.value = c.id; return newCard(); } selectCard(e.target.value); } },
