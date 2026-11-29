@@ -1,6 +1,6 @@
 // Wasla dashboard: sign-in, onboarding, card editor, scanner, leads, team, events, settings.
-import { cardLink, joinLink, appLink, BASE, sb, FN, photoUrl, h, $, $$, toast, waLink, digits, qrSvg, qrPng, download, leadVcard, parseCard, loadImg, canvasOf, toBlob, composePortrait, cropPortrait } from "./lib.js?v=9";
-import { SUPABASE_ANON_KEY } from "./config.js?v=9";
+import { cardLink, joinLink, appLink, BASE, sb, FN, photoUrl, h, $, $$, toast, waLink, digits, qrSvg, qrPng, download, leadVcard, parseCard, loadImg, canvasOf, toBlob, composePortrait, cropPortrait } from "./lib.js?v=10";
+import { SUPABASE_ANON_KEY } from "./config.js?v=10";
 
 const S = { user: null, org: null, role: "member", card: null, settings: null, events: [], fx: {} };
 const isAdmin = () => S.role === "owner" || S.role === "admin";
@@ -16,7 +16,7 @@ const ICON = {
   settings: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>',
 };
 const NAV = [["home", "Home"], ["card", "My card"], ["scan", "Scan"], ["leads", "Leads"], ["team", "Team", 1], ["events", "Events", 1], ["settings", "Settings"]];
-const STATUS = { new: ["New", ""], contacted: ["Contacted", "sky"], hot: ["Hot", "hot"], won: ["Won", "ok"], lost: ["Lost", "warn"] };
+const STATUS = { new: ["New", "yel"], contacted: ["Contacted", "sky"], hot: ["Hot", "hot"], won: ["Won", "ok"], lost: ["Lost", "warn"] };
 const INTS = ["Our services", "Partnership", "Pricing", "A demo", "Careers"];
 const fmtDate = (d) => new Date(d).toLocaleDateString(undefined, { day: "numeric", month: "short" });
 const initials = (a = "", b = "") => ((a[0] || "") + (b[0] || "")).toUpperCase() || "•";
@@ -155,19 +155,40 @@ async function home(v) {
   const { data: st, error } = await sb.rpc("org_stats", { p_org: S.org.id, p_from: new Date(Date.now() - 30 * 864e5).toISOString() });
   if (error) return v.replaceChildren(h("p", {}, errMsg(error)));
   const { data: recent } = await sb.from("leads").select("id,first_name,last_name,company,source,status,created_at").eq("org_id", S.org.id).order("created_at", { ascending: false }).limit(6);
-  const KI = { leads: ICON.leads, views: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>', saves: ICON.card, followed: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M22 2 11 13M22 2l-7 20-4-9-9-4z"/></svg>' };
-  const kpi = (n, l, k, hot) => h("div", { class: "panel kpi" + (hot ? " hot" : "") }, h("div", { class: "ki", html: KI[k] }), h("b", {}, n ?? 0), h("span", {}, l));
-  const days = []; for (let i = 29; i >= 0; i--) { const d = new Date(Date.now() - i * 864e5).toISOString().slice(0, 10); const r = (st.by_day || []).find((x) => x.day === d); days.push({ d, n: r ? r.swap + r.scan + r.qr : 0 }); }
-  const max = Math.max(1, ...days.map((x) => x.n));
+  const svg = (d) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${d}</svg>`;
+  const days = []; for (let i = 13; i >= 0; i--) { const d = new Date(Date.now() - i * 864e5).toISOString().slice(0, 10); const r = (st.by_day || []).find((x) => x.day === d); days.push({ d, n: r ? r.swap + r.scan + r.qr : 0 }); }
+  const max = Math.max(1, ...days.map((x) => x.n)), week = days.slice(-7).reduce((a, x) => a + x.n, 0);
+  const pct = (a, b) => (b ? Math.min(100, Math.round((a / b) * 100)) : 0);
+  const fp = pct(st.followed, st.leads), C = 2 * Math.PI * 54;
+  const views = st.views || 0, saves = st.saves || 0, leads = st.leads || 0, followed = st.followed || 0;
+  const seg = (cls, label, val, w) => h("div", { class: cls, style: { flex: `${Math.max(1, w)} 1 0` } }, h("label", {}, label), h("span", {}, String(val)));
+  const card = S.card || {};
   v.replaceChildren(
-    header(`Hi ${S.card?.first_name || "there"}`, "Last 30 days", h("a", { class: "btn dark sm", href: appLink("#scan") }, "Scan a card"), h("button", { class: "btn outline sm", onclick: shareSheet }, "Share my card")),
-    h("div", { class: "grid g4" }, kpi(st.leads, "New contacts", "leads", true), kpi(st.views, "Card views", "views"), kpi(st.saves, "Saved to phones", "saves"), kpi(st.followed, "Followed up", "followed")),
-    h("div", { class: "grid g2", style: { marginTop: "14px" } },
-      h("div", { class: "panel" }, h("div", { class: "sec" }, "Contacts per day"), h("div", { class: "bars" }, days.map((x) => h("div", { style: { height: (x.n / max) * 100 + "%" }, title: `${x.d}: ${x.n}` })))),
-      h("div", { class: "panel" }, h("div", { class: "row", style: { justifyContent: "space-between" } }, h("div", { class: "sec" }, "Latest contacts"), h("a", { class: "small", href: appLink("#leads") }, "All →")),
-        recent?.length ? h("div", { class: "list" }, recent.map(leadRow)) : h("div", { class: "empty small" }, "No contacts yet. Share your card or scan a paper card to get started."))),
+    h("div", { class: "top" },
+      h("div", {}, h("div", { class: "hd", style: { marginBottom: "14px" } }, h("h1", {}, `Welcome in, ${card.first_name || "there"}`)),
+        h("div", { class: "funnel" }, seg("f1", "Card views", views, 3), seg("f2", "Saved", saves, 2), seg("f3", "New contacts", leads, 4), seg("f4", "Followed up", followed, 2))),
+      h("div", { class: "bignums" },
+        h("div", {}, h("b", {}, String(views)), h("span", { html: svg('<path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>') + "Views" })),
+        h("div", {}, h("b", {}, String(leads)), h("span", { html: ICON.leads + "Contacts" })),
+        h("div", {}, h("b", {}, String(saves)), h("span", { html: ICON.card + "Saved" })))),
+    h("div", { class: "hgrid" },
+      h("div", { class: "pcard" }, card.photo_path ? h("img", { src: photoUrl(card.photo_path), alt: "" }) : h("div", { class: "ini" }, initials(card.first_name, card.last_name)),
+        h("div", { class: "ov" }, h("div", {}, h("b", {}, `${card.first_name || ""} ${card.last_name || ""}`.trim()), h("small", {}, card.title || "")), h("a", { href: "#", onclick: (e) => { e.preventDefault(); shareSheet(); } }, "Share card"))),
+      h("div", { class: "panel" }, h("div", { class: "ptitle" }, h("h3", {}, "Contacts"), h("a", { href: appLink("#leads"), html: "↗" })),
+        h("div", { class: "row", style: { gap: "8px", alignItems: "baseline" } }, h("div", { class: "bignum" }, String(week)), h("span", { class: "small muted" }, "this week")),
+        h("div", { class: "pbars" }, days.map((x, i) => h("i", { class: (i === days.length - 1 ? "today " : "") + (x.n ? "" : "zero"), title: `${x.d}: ${x.n}` }, h("b", { style: { height: Math.max(6, (x.n / max) * 100) + "%" } }))))),
+      h("div", { class: "panel" }, h("div", { class: "ptitle" }, h("h3", {}, "Follow-up rate"), h("a", { href: appLink("#leads"), html: "↗" })),
+        h("div", { class: "ring", html: `<svg viewBox="0 0 120 120"><circle cx="60" cy="60" r="54" fill="none" stroke="#e4e3dd" stroke-width="9" stroke-dasharray="2 4"/><circle cx="60" cy="60" r="54" fill="none" stroke="#f4e15d" stroke-width="9" stroke-linecap="round" stroke-dasharray="${(fp / 100) * C} ${C}"/></svg>` },
+          h("div", {}, h("div", {}, h("b", {}, fp + "%"), h("small", {}, `${followed} of ${leads} thanked`)))),
+        h("div", { class: "row", style: { justifyContent: "center", marginTop: "10px" } }, h("a", { class: "btn yel sm", href: appLink("#scan") }, "Scan a card"))),
+      h("div", { class: "panel char" }, h("div", { class: "ptitle" }, h("h3", {}, "Latest contacts"), h("span", { class: "bignum", style: { fontSize: "28px", margin: 0 } }, `${recent?.filter((l) => l.status !== "new").length || 0}/${recent?.length || 0}`)),
+        recent?.length ? h("div", { class: "list", style: { marginTop: "8px" } }, recent.map((l) => h("div", { class: "li", style: { cursor: "pointer" }, onclick: () => openLead(l.id) },
+          h("div", { class: "av" }, initials(l.first_name, l.last_name)),
+          h("div", { class: "t" }, h("b", {}, `${l.first_name} ${l.last_name}`.trim() || l.company || "Contact"), h("span", {}, [l.company, fmtDate(l.created_at)].filter(Boolean).join(" · "))),
+          h("span", { class: "ck" + (l.status !== "new" ? " on" : "") }, "✓"))))
+          : h("p", { class: "small muted", style: { marginTop: "12px" } }, "No contacts yet. Share your card or scan a paper card."))),
     st.interests?.length || (isAdmin() && st.reps?.length > 1) ? h("div", { class: "grid g2", style: { marginTop: "14px" } },
-      st.interests?.length ? h("div", { class: "panel" }, h("div", { class: "sec" }, "What they asked about"), h("div", { class: "list" }, st.interests.map((i) => h("div", { class: "li" }, h("div", { class: "t" }, h("b", {}, i.name)), h("span", { class: "chip" }, i.n))))) : h("div"),
+      st.interests?.length ? h("div", { class: "panel" }, h("div", { class: "sec" }, "What they asked about"), h("div", { class: "list" }, st.interests.map((i) => h("div", { class: "li" }, h("div", { class: "t" }, h("b", {}, i.name)), h("span", { class: "chip yel" }, i.n))))) : h("div"),
       isAdmin() && st.reps?.length > 1 ? h("div", { class: "panel" }, h("div", { class: "sec" }, "Team"), h("div", { class: "list" }, st.reps.map((r) => h("div", { class: "li" }, h("div", { class: "t" }, h("b", {}, r.name)), h("span", { class: "chip" }, r.n))))) : null) : null);
 }
 function leadRow(l) {
