@@ -1,6 +1,6 @@
 // Wasla dashboard: sign-in, onboarding, card editor, scanner, leads, team, events, settings.
-import { cardLink, joinLink, appLink, BASE, sb, FN, photoUrl, h, $, $$, toast, waLink, digits, qrSvg, qrPng, download, leadVcard, parseCard, loadImg, canvasOf, toBlob, composePortrait, cropPortrait } from "./lib.js?v=13";
-import { SUPABASE_ANON_KEY } from "./config.js?v=13";
+import { cardLink, joinLink, appLink, BASE, sb, FN, photoUrl, h, $, $$, toast, waLink, digits, qrSvg, qrPng, download, leadVcard, parseCard, loadImg, canvasOf, toBlob, composePortrait, cropPortrait } from "./lib.js?v=14";
+import { SUPABASE_ANON_KEY } from "./config.js?v=14";
 
 const S = { user: null, org: null, role: "member", card: null, settings: null, events: [], fx: {} };
 const isAdmin = () => S.role === "owner" || S.role === "admin";
@@ -214,6 +214,7 @@ function shareSheet() {
 
 // ---------------------------------------------------------------- my card editor
 async function cardView(v) {
+  if (S.card) { const { data: fresh } = await sb.from("cards").select("*").eq("id", S.card.id).maybeSingle(); if (fresh) { Object.assign(S.card, fresh); const i = S.cards.findIndex((x) => x.id === fresh.id); if (i >= 0) S.cards[i] = S.card; } }
   const c = S.card; if (!c) return v.replaceChildren(h("p", {}, "No card yet."));
   const frame = h("iframe", { src: cardUrl() + (cardUrl().includes("?") ? "&" : "?") + "preview=" + Date.now(), title: "Card preview" });
   const previewBox = h("div", { class: "preview" }, h("div", { class: "sec", style: { marginBottom: "8px" } }, "Live preview"), frame);
@@ -250,7 +251,7 @@ async function cardView(v) {
     h("div", { class: "panel form" }, h("div", { class: "sec" }, "Card"),
       h("div", { class: "two" }, inp("label", "Card name (only you see it)", { attrs: { placeholder: "Business, Personal, GITEX…" } }), h("label", { class: "f" }, "Event", evSel)),
       h("div", { class: "two" }, inp("guide_label", "Download button text", { attrs: { placeholder: "Company profile (PDF)" } }), inp("guide_url", "Download link (https://…)"))),
-    h("div", { class: "row", style: { position: "sticky", bottom: "80px", zIndex: 5 } }, h("button", { class: "btn dark", type: "submit" }, "Save changes"), h("a", { class: "btn outline", href: cardUrl(), target: "_blank", rel: "noopener" }, "Open card ↗")));
+    h("div", { class: "row savebar", style: { position: "sticky", bottom: "16px", zIndex: 5 } }, h("button", { class: "btn dark", type: "submit" }, "Save changes"), h("a", { class: "btn outline", href: cardUrl(), target: "_blank", rel: "noopener" }, "Open card ↗")));
   f.onsubmit = async (e) => {
     e.preventDefault(); const fd = Object.fromEntries(new FormData(f));
     const keys = ["label", "first_name", "last_name", "name_ar", "title", "title_ar", "company", "company_ar", "phone", "whatsapp", "email", "website", "linkedin", "address", "bio", "status_line", "guide_label", "guide_url"];
