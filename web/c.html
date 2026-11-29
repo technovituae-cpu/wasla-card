@@ -123,7 +123,7 @@ body.full .joinbar{background:rgba(255,255,255,.12);border-color:rgba(255,255,25
 <div id="root" class="center"><span class="spin"></span></div>
 <script src="js/qrcode.js?v=9"></script>
 <script type="module">
-import { cardLink, appLink, sb, FN, photoUrl, h, $, $$, toast, waLink, digits, qrSvg, qrPng, download } from "./js/lib.js?v=15";
+import { cardLink, appLink, sb, FN, photoUrl, h, $, $$, toast, waLink, digits, qrSvg, qrPng, download } from "./js/lib.js?v=16";
 
 const slug = (location.pathname.split("/c/")[1] || new URLSearchParams(location.search).get("s") || "").split("/")[0].toLowerCase();
 const here = cardLink(slug);
@@ -290,7 +290,7 @@ function buildQR(t) {
         try { await navigator.clipboard.writeText(here); toast(t.copied); } catch (e) { toast(here); } } }, t.share),
       h("button", { class: "btn outline", style: { flex: 1 }, type: "button", onclick: () => download(`${C.slug}-qr.png`, qrPng(here)) }, t.saveQr)));
 }
-function openQR() { $("#qrbox").innerHTML = qrSvg(here); $("#ov").classList.add("on"); sb.rpc("log_card_event", { p_slug: C.slug, p_kind: "qr" }); }
+function openQR() { $("#qrbox").innerHTML = qrSvg(here); $("#ov").classList.add("on"); sb.rpc("log_card_event", { p_slug: C.slug, p_kind: "qr" }).then(() => {}, () => {}); }
 
 (async () => {
   const { data, error } = await sb.rpc("public_card", { p_slug: slug });
@@ -298,7 +298,7 @@ function openQR() { $("#qrbox").innerHTML = qrSvg(here); $("#ov").classList.add(
   C = data; C._v = Date.now() - (Date.now() % 600000);
   try { walletOk = (await fetch(`${FN("wallet-pass")}?check=1`)).status === 204; } catch (e) {}
   render(); if (location.hash === "#qr") openQR();
-  try { if (!new URLSearchParams(location.search).has("preview") && !sessionStorage.getItem("v:" + slug)) { sessionStorage.setItem("v:" + slug, 1); sb.rpc("log_card_event", { p_slug: slug, p_kind: "view" }); } } catch (e) {}
+  try { if (!new URLSearchParams(location.search).has("preview") && !sessionStorage.getItem("v:" + slug)) { sessionStorage.setItem("v:" + slug, 1); sb.rpc("log_card_event", { p_slug: slug, p_kind: "view" }).then(() => {}, () => {}); } } catch (e) {}
 })();
 </script>
 </body>
