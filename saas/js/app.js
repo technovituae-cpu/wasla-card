@@ -1,6 +1,6 @@
 // Wasla dashboard: sign-in, onboarding, card editor, scanner, leads, team, events, settings.
-import { cardLink, joinLink, appLink, BASE, sb, FN, photoUrl, h, $, $$, toast, waLink, digits, qrSvg, qrPng, download, leadVcard, parseCard, loadImg, canvasOf, toBlob, composePortrait, cropPortrait } from "./lib.js?v=11";
-import { SUPABASE_ANON_KEY } from "./config.js?v=11";
+import { cardLink, joinLink, appLink, BASE, sb, FN, photoUrl, h, $, $$, toast, waLink, digits, qrSvg, qrPng, download, leadVcard, parseCard, loadImg, canvasOf, toBlob, composePortrait, cropPortrait } from "./lib.js?v=12";
+import { SUPABASE_ANON_KEY } from "./config.js?v=12";
 
 const S = { user: null, org: null, role: "member", card: null, settings: null, events: [], fx: {} };
 const isAdmin = () => S.role === "owner" || S.role === "admin";
@@ -263,20 +263,22 @@ async function cardView(v) {
   async function uploadPhoto(fileObj) {
     try {
       status.replaceChildren(h("span", { class: "spin" }), " Preparing your photo…");
-      const lay = layout.value; let out;
+      const lay = layout.value; let out, studio = false;
+      const probe = await loadImg(URL.createObjectURL(fileObj));
+      if (Math.min(probe.naturalWidth, probe.naturalHeight) < 600) toast("This photo is quite small, so it may look blurry. A recent phone photo works best.");
       if (enhance.checked && S.fx.enhance) {
         status.lastChild.textContent = " Removing background…";
         const fd = new FormData(); fd.append("image", await toBlob(canvasOf(await loadImg(URL.createObjectURL(fileObj)), 1600)), "photo.jpg");
         const { data: sess } = await sb.auth.getSession();
         const r = await fetch(FN("enhance"), { method: "POST", headers: { Authorization: `Bearer ${sess.session.access_token}`, apikey: SUPABASE_ANON_KEY }, body: fd });
         if (!r.ok) throw new Error((await r.json().catch(() => ({}))).error || "Enhance failed");
-        out = await composePortrait(await loadImg(URL.createObjectURL(await r.blob())), { layout: lay });
+        out = await composePortrait(await loadImg(URL.createObjectURL(await r.blob())), { layout: lay }); studio = true;
       } else {
         if (enhance.checked) toast("Studio finish isn't switched on for this workspace yet — using your photo as is.");
         out = await cropPortrait(await loadImg(URL.createObjectURL(fileObj)), lay);
       }
       status.lastChild.textContent = " Uploading…";
-      const path = `${S.org.id}/${c.id}/photo-${Date.now()}.jpg`;
+      const path = `${S.org.id}/${c.id}/${studio ? "studio" : "photo"}-${Date.now()}.jpg`;
       for (const [p, b] of [[path, out.main], [path.replace(/\.jpg$/, ".vcf.jpg"), out.thumb]]) { const { error } = await sb.storage.from("photos").upload(p, b, { contentType: "image/jpeg", upsert: true }); if (error) throw error; }
       const old = c.photo_path; const { data, error } = await sb.from("cards").update({ photo_path: path }).eq("id", c.id).select().single(); if (error) throw error;
       if (old) sb.storage.from("photos").remove([old, old.replace(/\.(\w+)$/, ".vcf.jpg")]);

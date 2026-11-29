@@ -102,6 +102,8 @@ body.glass{background:linear-gradient(170deg,#fbfaf8,#f3f2ee);min-height:100vh}
 @media (prefers-reduced-motion:reduce){.bgfx i{animation:none}}
 body.glass .card,body.glass .sheet,body.glass .pill{backdrop-filter:blur(22px) saturate(1.4);-webkit-backdrop-filter:blur(22px) saturate(1.4);border:1px solid rgba(255,255,255,.65);box-shadow:0 12px 34px rgba(31,36,33,.08)}
 body.glass .photo{background:rgba(255,255,255,.35)} body.glass .classic .av{border-color:rgba(255,255,255,.8)}
+.card.plain .head2{text-align:center;padding:14px 12px 14px}.card.plain .photo img{object-position:50% 20%}
+body.full .photo:before{content:"";position:absolute;inset:0 0 auto;height:120px;z-index:1;background:linear-gradient(180deg,rgba(0,0,0,.35),transparent)}
 .center{min-height:80vh;display:grid;place-items:center;text-align:center;padding:24px}
 </style>
 </head>
@@ -192,6 +194,10 @@ function render() {
   else if (L === "minimal") cardEl = h("section", { class: "card minimal" },
     h("div", { class: "mh" }, avatar(), h("div", { style: { minWidth: 0 } }, nm, titleLine ? h("div", { class: "sub" }, titleLine) : null)),
     statusEl ? h("div", { style: { marginTop: "12px" } }, statusEl) : null, h("div", { class: "bar" }), rows(), h("div", { style: { marginTop: "8px" } }, saveBtn("savefull")));
+  else if (L === "framed" && C.photo_path && !/\/studio-/.test(C.photo_path)) cardEl = h("section", { class: "card plain" },
+    h("div", { class: "head2" }, nm, statusEl),
+    h("div", { class: "photo" }, photo),
+    h("div", { class: "meta" }, h("div", { class: "t" }, h("b", {}, (ar && C.title_ar) || C.title), h("span", {}, subtitle)), saveBtn()));
   else cardEl = h("section", { class: "card" },
     h("div", { class: "photo" }, photo, h("div", { class: "head" }, nm, statusEl)),
     h("div", { class: "meta" }, h("div", { class: "t" }, h("b", {}, (ar && C.title_ar) || C.title), h("span", {}, subtitle)), saveBtn()));
