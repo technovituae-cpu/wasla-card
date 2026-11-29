@@ -39,7 +39,7 @@ html[dir=rtl] .bar{padding:8px 18px 8px 8px}
 h1{font-size:clamp(40px,6.2vw,74px);font-weight:300;letter-spacing:-.045em;line-height:1;margin:20px 0}
 html[lang=ar] h1{letter-spacing:0;line-height:1.2;font-weight:400}
 .lead{font-size:19px;color:var(--muted);max-width:540px}
-.cta{display:flex;gap:10px;flex-wrap:wrap;margin:28px 0 18px}
+.cta{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:28px 0 18px}
 .trust{display:flex;gap:18px;flex-wrap:wrap;font-size:13px;color:var(--muted)}.trust span:before{content:"✓ ";color:#2f7a4f}
 .stage{position:relative;display:grid;place-items:center;min-height:560px}
 .phone{width:300px;border-radius:46px;padding:10px;background:#1f2421;box-shadow:0 40px 80px rgba(31,36,33,.22);animation:float 7s ease-in-out infinite}
@@ -74,8 +74,8 @@ html[lang=ar] .sh h2{letter-spacing:0;line-height:1.3;font-weight:400}
 .feat:hover{transform:translateY(-4px)}
 .feat .ic{width:42px;height:42px;border-radius:14px;background:rgba(255,255,255,.9);display:grid;place-items:center}.feat .ic svg{width:20px;height:20px}
 .feat h3{font-size:17px}.feat p{color:var(--muted);font-size:14.5px}
-.dark{background:#1f2421;color:#fff;border-radius:40px;padding:44px clamp(22px,4vw,56px)}
-.dark .sh p,.dark p{color:#cfd6c4}.dark .kicker{color:#9aa39b}
+.darkbox{background:#1f2421;color:#fff;border-radius:40px;padding:44px clamp(22px,4vw,56px)}
+.darkbox .sh p,.darkbox p{color:#cfd6c4}.darkbox .kicker{color:#9aa39b}
 .flow{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:10px}
 .flow span{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.12);border-radius:999px;padding:9px 15px;font-size:14px}.flow em{color:#9aa39b;font-style:normal}
 html[dir=rtl] .flow em{transform:scaleX(-1)}
@@ -175,7 +175,7 @@ footer{padding:40px 0 60px;color:var(--muted);font-size:13px}
   </section>
 
   <section id="teams">
-    <div class="dark reveal">
+    <div class="darkbox reveal">
       <div class="sh"><div class="kicker" data-t="k_team">For teams &amp; events</div><h2 data-t="h_team">Every rep's leads, in one dashboard</h2><p data-t="p_team">Give your whole sales team matching cards in your company look. Invite people with a link, tag every contact with the event, and see who met whom — live.</p></div>
       <div class="split" style="gap:24px">
         <div class="ul"><div data-t="tm1">Company branding, logo and colours on every card</div><div data-t="tm2">Invite colleagues with a link; remove them in one click</div><div data-t="tm3">Event mode: tag contacts with GITEX, show your hall and stand</div><div data-t="tm4">Team dashboard: contacts per day, per rep, and what they asked about</div><div data-t="tm5">Export to Excel any time</div></div>
