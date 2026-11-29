@@ -1,6 +1,6 @@
 // Wasla dashboard: sign-in, onboarding, card editor, scanner, leads, team, events, settings.
-import { cardLink, joinLink, appLink, BASE, sb, FN, photoUrl, h, $, $$, toast, waLink, digits, qrSvg, qrPng, download, leadVcard, parseCard, loadImg, canvasOf, toBlob, composePortrait, cropPortrait } from "./lib.js?v=14";
-import { SUPABASE_ANON_KEY } from "./config.js?v=14";
+import { cardLink, joinLink, appLink, BASE, sb, FN, photoUrl, h, $, $$, toast, waLink, digits, qrSvg, qrPng, download, leadVcard, parseCard, loadImg, canvasOf, toBlob, composePortrait, cropPortrait } from "./lib.js?v=15";
+import { SUPABASE_ANON_KEY } from "./config.js?v=15";
 
 const S = { user: null, org: null, role: "member", card: null, settings: null, events: [], fx: {} };
 const isAdmin = () => S.role === "owner" || S.role === "admin";
@@ -63,9 +63,12 @@ async function checkFunctions() {
 }
 
 // ---------------------------------------------------------------- auth
-function authView(mode = joinCode || location.hash === "#signup" ? "up" : "in") {
+const QS = new URLSearchParams(location.search);
+const PREFILL = { name: QS.get("name") || "", email: QS.get("email") || "", phone: QS.get("phone") || "", company: QS.get("company") || "", ref: QS.get("ref") || "" };
+if (PREFILL.ref) try { localStorage.setItem("wl-ref", PREFILL.ref); } catch {}
+function authView(mode = joinCode || location.hash === "#signup" || QS.has("signup") ? "up" : "in") {
   const err = h("div", { class: "small", style: { color: "var(--bad)" }, hidden: true });
-  const email = h("input", { type: "email", autocomplete: "email", required: true, placeholder: "you@company.com" });
+  const email = h("input", { type: "email", autocomplete: "email", required: true, placeholder: "you@company.com", value: PREFILL.email || null });
   const pass = h("input", { type: "password", autocomplete: mode === "up" ? "new-password" : "current-password", required: true, minlength: 8, placeholder: "At least 8 characters" });
   const btn = h("button", { class: "btn dark", type: "submit" }, mode === "up" ? "Create account" : "Sign in");
   const f = h("form", { class: "form" },
@@ -77,7 +80,7 @@ function authView(mode = joinCode || location.hash === "#signup" ? "up" : "in") 
   }
   f.onsubmit = async (e) => {
     e.preventDefault(); err.hidden = true; btn.disabled = true;
-    const r = mode === "up" ? await sb.auth.signUp({ email: email.value, password: pass.value, options: { emailRedirectTo: joinCode ? joinLink(joinCode) : appLink() } })
+    const r = mode === "up" ? await sb.auth.signUp({ email: email.value, password: pass.value, options: { emailRedirectTo: joinCode ? joinLink(joinCode) : appLink(), data: { full_name: PREFILL.name || undefined, company: PREFILL.company || undefined, phone: PREFILL.phone || undefined, ref: (() => { try { return localStorage.getItem("wl-ref") || undefined; } catch { return undefined; } })() } } })
                             : await sb.auth.signInWithPassword({ email: email.value, password: pass.value });
     btn.disabled = false;
     if (r.error) { err.hidden = false; err.textContent = r.error.message; return; }
@@ -85,7 +88,8 @@ function authView(mode = joinCode || location.hash === "#signup" ? "up" : "in") 
   };
   app().replaceChildren(h("div", { class: "auth" }, h("div", { class: "panel" },
     h("div", { class: "brand", style: { padding: 0 } }, h("img", { src: "assets/mark.svg", alt: "" }), "wasla"),
-    h("h2", { style: { fontSize: "26px", fontWeight: 400 } }, joinCode ? "Join your team" : mode === "up" ? "Create your digital card" : "Welcome back"),
+    h("h2", { style: { fontSize: "26px", fontWeight: 400 } }, joinCode ? "Join your team" : mode === "up" ? "Create your free digital card" : "Welcome back"),
+    mode === "up" && PREFILL.ref && !joinCode ? h("p", { class: "small muted" }, "Share your details with a tap, scan paper cards and follow up on WhatsApp. Free, no app needed.") : null,
     h("div", { class: "tabs" }, h("button", { class: mode === "in" ? "on" : "", onclick: () => authView("in") }, "Sign in"), h("button", { class: mode === "up" ? "on" : "", onclick: () => authView("up") }, "New account")),
     f)));
 }
@@ -108,17 +112,19 @@ async function onboard() {
   async function checkSlug() { const s = slugIn.value; if (s.length < 3) return; const { data } = await sb.rpc("slug_available", { p_slug: s }); hint.textContent = `${cardLink(s).replace(/^https?:\/\//, "")} — ${data ? "available ✓" : "taken, try another"}`; hint.style.color = data ? "var(--ok)" : "var(--bad)"; }
   const f = h("form", { class: "form" },
     inv ? null : fld("org", "Company", meta.company || "", { required: true, autocomplete: "organization" }),
-    h("div", { class: "two" }, fld("first", "First name", "", { required: true, autocomplete: "given-name" }), fld("last", "Last name", "", { autocomplete: "family-name" })),
+    h("div", { class: "two" }, fld("first", "First name", (meta.full_name || "").split(" ")[0] || "", { required: true, autocomplete: "given-name" }), fld("last", "Last name", (meta.full_name || "").split(" ").slice(1).join(" "), { autocomplete: "family-name" })),
     fld("title", "Job title", "", { autocomplete: "organization-title" }),
     h("label", { class: "f" }, "Your card link", slugIn), hint,
     h("button", { class: "btn dark", type: "submit" }, inv ? `Join ${inv.org}` : "Create my card"));
   f.first.oninput = f.last.oninput = () => { if (!slugIn.dataset.touched) { slugIn.value = `${f.first.value}-${f.last.value}`.toLowerCase().normalize("NFKD").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, ""); clearTimeout(t); t = setTimeout(checkSlug, 350); } };
   slugIn.addEventListener("keydown", () => (slugIn.dataset.touched = 1));
+  if (f.first.value && !slugIn.value) { f.first.oninput(); }
   f.onsubmit = async (e) => {
     e.preventDefault(); const b = $("button[type=submit]", f); b.disabled = true;
     const args = { p_slug: slugIn.value, p_first: f.first.value.trim(), p_last: f.last.value.trim(), p_title: f.title.value.trim(), p_email: S.user.email };
     const { error } = inv ? await sb.rpc("accept_invite", { p_code: joinCode, ...args }) : await sb.rpc("create_workspace", { p_org: f.org.value.trim(), ...args });
     b.disabled = false; if (error) return toast(errMsg(error));
+    if (meta.phone) await sb.from("cards").update({ phone: meta.phone, whatsapp: meta.phone }).eq("user_id", S.user.id).eq("slug", slugIn.value);
     const { data } = await sb.auth.getSession(); boot(data.session);
   };
   app().replaceChildren(h("div", { class: "auth" }, h("div", { class: "panel" },

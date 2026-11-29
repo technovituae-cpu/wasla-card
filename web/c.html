@@ -104,6 +104,17 @@ body.glass .card,body.glass .sheet,body.glass .pill{backdrop-filter:blur(22px) s
 body.glass .photo{background:rgba(255,255,255,.35)} body.glass .classic .av{border-color:rgba(255,255,255,.8)}
 .card.plain .head2{text-align:center;padding:14px 12px 14px}.card.plain .photo img{object-position:50% 20%}
 body.full .photo:before{content:"";position:absolute;inset:0 0 auto;height:120px;z-index:1;background:linear-gradient(180deg,rgba(0,0,0,.35),transparent)}
+.joinbox{margin-top:8px;width:100%;border-radius:22px;background:var(--panel);padding:16px;display:grid;gap:8px;text-align:center}.joinbox p{font-size:13px;color:var(--muted)}
+.joinbar{display:flex;align-items:center;gap:12px;border-radius:20px;padding:12px 14px;background:var(--card);border:1px solid var(--line);font-size:14px}
+.joinbar b{display:block;font-weight:500}.joinbar small{color:var(--muted);font-size:12px}
+.jb-logo{width:34px;height:34px;border-radius:10px;background:#1f2421;color:#f4e15d;display:grid;place-items:center;font-weight:600}
+body.full .joinbar{background:rgba(255,255,255,.12);border-color:rgba(255,255,255,.2);color:#fff}body.full .joinbar small{color:#cfd6c4}
+.joinsheet{position:fixed;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom));z-index:60;transform:translateY(130%);transition:transform .35s cubic-bezier(.2,.8,.2,1);max-width:460px;margin:0 auto}
+.joinsheet.on{transform:none}
+.js-in{background:#fff;color:#1f2421;border-radius:24px;padding:16px;box-shadow:0 20px 50px rgba(0,0,0,.25);display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+.js-in b{font-size:15px}.js-in p{font-size:13px;color:#5c635e;margin-top:2px}
+.js-ic{width:40px;height:40px;border-radius:50%;background:#daebe3;display:grid;place-items:center;flex:none}
+.js-act{display:flex;gap:8px;width:100%}.js-act .btn{flex:1}
 .center{min-height:80vh;display:grid;place-items:center;text-align:center;padding:24px}
 </style>
 </head>
@@ -112,7 +123,7 @@ body.full .photo:before{content:"";position:absolute;inset:0 0 auto;height:120px
 <div id="root" class="center"><span class="spin"></span></div>
 <script src="js/qrcode.js?v=9"></script>
 <script type="module">
-import { cardLink, sb, FN, photoUrl, h, $, $$, toast, waLink, digits, qrSvg, qrPng, download } from "./js/lib.js?v=9";
+import { cardLink, appLink, sb, FN, photoUrl, h, $, $$, toast, waLink, digits, qrSvg, qrPng, download } from "./js/lib.js?v=15";
 
 const slug = (location.pathname.split("/c/")[1] || new URLSearchParams(location.search).get("s") || "").split("/")[0].toLowerCase();
 const here = cardLink(slug);
@@ -120,13 +131,13 @@ const T = {
   en: { save: "+ Save contact", swap: "Swap details", swapP2: "Share my details back", partner: "", swapH: "Send me your details", swapP: "No paper card needed — I'll follow up after we meet.",
     name: "Your name", company: "Company", role: "Job title", phone: "Mobile / WhatsApp", email: "Email", ints: "Interested in", note: "Anything else?",
     consent: "I agree to be contacted about what we discussed.", send: "Send my details", sending: "Sending…", err: "Please add your name and a phone number or email, and tick the box.",
-    sentH: "Thank you!", sentP: "Your details are with me. I'll be in touch soon.", alsoWa: "Also say hi on WhatsApp", wallet: "Add to Apple Wallet",
+    join1: "Want a card like this?", join2: "Create your own free Wasla card in 2 minutes — share it with a tap, no app needed.", joinBtn: "Create my free card", savedH: "Saved to your contacts", savedP: "Want your own digital business card like this one? It's free.", later: "Not now", made2: "Get your own free digital card", sentH: "Thank you!", sentP: "Your details are with me. I'll be in touch soon.", alsoWa: "Also say hi on WhatsApp", wallet: "Add to Apple Wallet",
     qrH: "Scan to save my contact", qrP: "Point a phone camera at the code to open this card.", share: "Share link", saveQr: "Save QR", copied: "Link copied",
     made: "Made with", notFound: "This card isn't available.", get: "Get it →" },
   ar: { save: "+ احفظ الرقم", swap: "تبادل البيانات", swapP2: "شارك بياناتك", swapH: "أرسل لي بياناتك", swapP: "بدون بطاقة ورقية — سأتواصل معك بعد لقائنا.",
     name: "الاسم", company: "الشركة", role: "المسمى الوظيفي", phone: "الجوال / واتساب", email: "البريد الإلكتروني", ints: "مهتم بـ", note: "ملاحظات",
     consent: "أوافق على التواصل معي بخصوص ما ناقشناه.", send: "أرسل بياناتي", sending: "جارٍ الإرسال…", err: "يرجى كتابة الاسم والجوال أو البريد، والموافقة.",
-    sentH: "شكراً لك!", sentP: "وصلتني بياناتك وسأتواصل معك قريباً.", alsoWa: "قل مرحباً على واتساب أيضاً", wallet: "أضف إلى Apple Wallet",
+    join1: "تريد بطاقة مثل هذه؟", join2: "أنشئ بطاقتك المجانية في وصلة خلال دقيقتين، وشاركها بلمسة دون أي تطبيق.", joinBtn: "أنشئ بطاقتي مجاناً", savedH: "حُفظت في جهات الاتصال", savedP: "تريد بطاقة أعمال رقمية مثل هذه؟ إنها مجانية.", later: "ليس الآن", made2: "احصل على بطاقتك الرقمية مجاناً", sentH: "شكراً لك!", sentP: "وصلتني بياناتك وسأتواصل معك قريباً.", alsoWa: "قل مرحباً على واتساب أيضاً", wallet: "أضف إلى Apple Wallet",
     qrH: "امسح لحفظ رقمي", qrP: "وجّه كاميرا الجوال نحو الرمز لفتح البطاقة.", share: "مشاركة", saveQr: "حفظ الرمز", copied: "تم نسخ الرابط",
     made: "صُنع بـ", notFound: "هذه البطاقة غير متاحة.", get: "حمّله ←" },
 };
@@ -176,7 +187,7 @@ function render() {
 
   const swapSheet = buildSwap(t);
   const L = C.layout || "framed", circle = L === "classic" || L === "minimal";
-  const saveBtn = (cls = "") => h("a", { class: "btn dark " + cls, href: `${FN("vcard")}?slug=${encodeURIComponent(C.slug)}&site=${encodeURIComponent(here)}` }, t.save);
+  const saveBtn = (cls = "") => h("a", { class: "btn dark " + cls, href: `${FN("vcard")}?slug=${encodeURIComponent(C.slug)}&site=${encodeURIComponent(here)}`, onclick: () => { if (showFree()) setTimeout(() => joinSheet(T[lang]), 1800); } }, t.save);
   const titleLine = [(ar && C.title_ar) || C.title, subtitle].filter(Boolean).join(" · ");
   const statusEl = status ? h("div", { class: "status" }, h("i"), h("span", {}, status)) : null;
   const avatar = () => { const d = h("div", { class: "av" }); if (C.photo_path) { const im = h("img", { src: photoUrl(C.photo_path.replace(/\.(\w+)$/, ".vcf.jpg"), C._v), alt: "" }); im.onerror = () => { im.onerror = null; im.src = photoUrl(C.photo_path, C._v); }; d.append(im); } else d.append(((C.first_name[0] || "") + (C.last_name[0] || "")).toUpperCase()); return d; };
@@ -217,12 +228,25 @@ function render() {
         walletOk ? h("a", { class: "wallet", href: `${FN("wallet-pass")}?slug=${encodeURIComponent(C.slug)}&site=${encodeURIComponent(here)}`, html: icons.apple + `<span>${t.wallet}</span>` }) : null,
         C.guide_url && /^https:\/\//.test(C.guide_url) ? h("a", { class: "guide", href: C.guide_url, target: "_blank", rel: "noopener" }, h("span", {}, C.guide_label || "Download"), h("span", {}, t.get)) : null,
         (ar && C.bio_ar) || C.bio ? h("p", { class: "muted small", style: { padding: "0 6px" } }, (ar && C.bio_ar) || C.bio) : null,
-        C.plan === "free" || !C.plan ? h("footer", {}, t.made, " ", h("a", { href: "./" }, h("b", {}, "wasla"))) : null)),
+        showFree() ? h("a", { class: "joinbar", href: joinUrl() }, h("span", { class: "jb-logo" }, "w"), h("span", { style: { flex: 1 } }, h("b", {}, t.made2), h("small", {}, t.made + " wasla")), h("span", {}, "→")) : null)),
     h("button", { class: "qrfab", type: "button", "aria-label": "QR", onclick: openQR, html: icons.qr }),
     buildQR(t));
   document.title = `${C.first_name} ${C.last_name} · ${C.company || C.org_name || "Wasla"}`;
 }
 
+function joinUrl(p = {}) {
+  const q = new URLSearchParams({ signup: "1", ref: C.slug });
+  for (const k of ["name", "email", "phone", "company"]) if (p[k]) q.set(k, p[k]);
+  return appLink("") + "?" + q.toString();
+}
+const showFree = () => C.plan === "free" || !C.plan;
+function joinSheet(t) {
+  try { if (sessionStorage.getItem("wl-joinsheet")) return; sessionStorage.setItem("wl-joinsheet", 1); } catch (e) {}
+  const sh = h("div", { class: "joinsheet" },
+    h("div", { class: "js-in" }, h("div", { class: "js-ic" }, "✓"), h("div", { style: { flex: 1, minWidth: 0 } }, h("b", {}, t.savedH), h("p", {}, t.savedP)),
+      h("div", { class: "js-act" }, h("a", { class: "btn dark sm", href: joinUrl() }, t.joinBtn), h("button", { class: "btn soft sm", type: "button", onclick: () => sh.remove() }, t.later))));
+  document.body.append(sh); requestAnimationFrame(() => sh.classList.add("on"));
+}
 function buildSwap(t) {
   const ints = INTS[lang].map((s, i) => h("label", { class: "ch" }, h("input", { type: "checkbox", value: INTS.en[i] }), h("span", {}, s)));
   const err = h("div", { class: "err", hidden: true }, t.err);
@@ -249,7 +273,9 @@ function buildSwap(t) {
     box.replaceChildren(h("div", { style: { textAlign: "center", padding: "8px 0", display: "grid", gap: "10px", justifyItems: "center" } },
       h("div", { style: { width: "56px", height: "56px", borderRadius: "50%", background: "var(--mint)", display: "grid", placeItems: "center", fontSize: "24px" } }, "✓"),
       h("h2", { style: { fontSize: "22px" } }, t.sentH), h("p", { class: "muted small" }, t.sentP),
-      C.whatsapp ? h("a", { class: "btn mint", href: waLink(C.whatsapp, msg), target: "_blank", rel: "noopener" }, t.alsoWa) : null));
+      C.whatsapp ? h("a", { class: "btn mint", href: waLink(C.whatsapp, msg), target: "_blank", rel: "noopener" }, t.alsoWa) : null,
+      showFree() ? h("div", { class: "joinbox" }, h("b", {}, t.join1), h("p", {}, t.join2),
+        h("a", { class: "btn dark", href: joinUrl({ name: p.name, email: p.email, phone: p.phone, company: p.company }) }, t.joinBtn)) : null));
   });
   return box;
 }
