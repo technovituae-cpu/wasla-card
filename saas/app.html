@@ -12,7 +12,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Geist:wght@300;400;500;600&family=Readex+Pro:wght@400;500&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="assets/wasla.css?v=13">
+<link rel="stylesheet" href="assets/wasla.css?v=14">
 <style>
 body{min-height:100vh}
 .shell{display:grid;grid-template-columns:232px 1fr;min-height:100vh}
@@ -127,6 +127,8 @@ input,textarea,select{background:#fff;border-color:#e4e3dd}
 @media (prefers-reduced-motion:reduce){#view>*{animation:none}}
 @media(max-width:1100px){.hgrid{grid-template-columns:1fr 1fr}.top{grid-template-columns:1fr}}
 @media(max-width:620px){.hgrid{grid-template-columns:1fr}.bignums{gap:18px}.funnel{flex-wrap:wrap}}
+.savebar{align-self:flex-start;padding:8px;border-radius:999px;background:rgba(246,245,241,.9);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);box-shadow:0 8px 24px rgba(0,0,0,.1)}
+@media(max-width:860px){.savebar{bottom:90px!important}}
 nav.tabbar{display:none}
 .styletile{display:grid;justify-items:center;gap:6px;padding:10px 12px;border-radius:18px;border:1.5px solid var(--line);background:#fff;min-width:84px}
 .styletile.on{border-color:var(--ink);box-shadow:0 0 0 3px rgba(31,36,33,.08)}
@@ -147,7 +149,7 @@ nav.tabbar{display:none}
 <div class="bgfx" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
 <div id="app"><div class="auth"><span class="spin"></span></div></div>
 <div class="scrim" id="scrim"></div><aside class="drawer" id="drawer"></aside>
-<script src="js/qrcode.js?v=13"></script>
-<script type="module" src="js/app.js?v=13"></script>
+<script src="js/qrcode.js?v=14"></script>
+<script type="module" src="js/app.js?v=14"></script>
 </body>
 </html>
