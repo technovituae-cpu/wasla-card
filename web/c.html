@@ -40,7 +40,7 @@ body.full .name{font-size:40px}
 body.full .status{color:#e9ece6} body.full .status i{background:#daebe3}
 body.full .meta{position:absolute;left:0;right:0;bottom:116px;z-index:2;color:#fff;padding:0 24px;max-width:480px}
 body.full .meta .t span{color:#daebe3}
-body.full .meta .btn{background:#fff;color:var(--ink)}
+body.full .meta .btn{background:var(--btn);color:var(--on-btn)}
 body.full .rest{position:relative;margin-top:-100px;z-index:3;padding:0 18px 28px;max-width:480px}
 body.full .row .outline{border-color:#fff;color:#fff}
 body.full .topbar{position:absolute;top:calc(14px + env(safe-area-inset-top));left:18px;right:18px;z-index:4}
@@ -142,7 +142,9 @@ const THEMES = {
   night: { bg: "#161a18", card: "#222826", ink: "#f3efe8", muted: "#aab3ab", line: "#343b37", mint: "#2f3a34", panel: "#2a302d", accent: "#daebe3", btn: "#daebe3", "on-btn": "#161a18" },
 };
 function applyTheme() {
-  const th = { card: "#fff", ink: "#1f2421", muted: "#5c635e", line: "#e6e2da", btn: "#1f2421", "on-btn": "#fff", ...(THEMES[C.theme] || THEMES.sage) };
+  const base = THEMES[C.theme] || THEMES.sage;
+  const th = { card: "#fff", ink: "#1f2421", muted: "#5c635e", line: "#e6e2da", "on-btn": "#fff", ...base };
+  th.btn = base.btn || (C.theme === "glass" ? "#1f2421" : base.accent);
   if (/^#[0-9a-f]{6}$/i.test(C.accent || "")) { th.accent = C.accent; if (C.theme !== "night") th.btn = C.accent; }
   for (const [k, v] of Object.entries(th)) document.documentElement.style.setProperty("--" + k, v);
   document.querySelector('meta[name=theme-color]').content = th.bg; document.body.classList.toggle("glass", C.theme === "glass");
