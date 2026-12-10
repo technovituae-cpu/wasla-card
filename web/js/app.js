@@ -87,7 +87,7 @@ function authView(mode = joinCode || location.hash === "#signup" || QS.has("sign
     if (mode === "up" && !r.data.session) app().replaceChildren(h("div", { class: "auth" }, h("div", { class: "panel" }, h("h2", {}, "Check your inbox"), h("p", { class: "muted" }, `We sent a confirmation link to ${email.value}. Open it on this device to continue.`))));
   };
   app().replaceChildren(h("div", { class: "auth" }, h("div", { class: "panel" },
-    h("div", { class: "brand", style: { padding: 0 } }, h("img", { src: "assets/mark.svg", alt: "" }), "wasla"),
+    h("div", { class: "brand", style: { padding: 0 } }, h("img", { src: "assets/mark.svg?v=2", alt: "" }), "wasla"),
     h("h2", { style: { fontSize: "26px", fontWeight: 400 } }, joinCode ? "Join your team" : mode === "up" ? "Create your free digital card" : "Welcome back"),
     mode === "up" && PREFILL.ref && !joinCode ? h("p", { class: "small muted" }, "Share your details with a tap, scan paper cards and follow up on WhatsApp. Free, no app needed.") : null,
     h("div", { class: "tabs" }, h("button", { class: mode === "in" ? "on" : "", onclick: () => authView("in") }, "Sign in"), h("button", { class: mode === "up" ? "on" : "", onclick: () => authView("up") }, "New account")),
@@ -128,7 +128,7 @@ async function onboard() {
     const { data } = await sb.auth.getSession(); boot(data.session);
   };
   app().replaceChildren(h("div", { class: "auth" }, h("div", { class: "panel" },
-    h("div", { class: "brand", style: { padding: 0 } }, h("img", { src: "assets/mark.svg", alt: "" }), "wasla"),
+    h("div", { class: "brand", style: { padding: 0 } }, h("img", { src: "assets/mark.svg?v=2", alt: "" }), "wasla"),
     h("h2", { style: { fontSize: "26px", fontWeight: 400 } }, inv ? `You're invited to ${inv.org}` : "Set up your card"),
     h("p", { class: "muted small" }, "You can change all of this later."), f,
     h("button", { class: "small muted", onclick: () => sb.auth.signOut() }, "Sign out"))));
@@ -139,7 +139,7 @@ function shell() {
   const items = NAV.filter(([, , adm]) => !adm || isAdmin());
   const link = ([k, label]) => h("a", { href: appLink("#" + k), "data-k": k, class: k === "scan" ? "scanbtn" : "" , html: ICON[k] + `<span>${label}</span>` });
   app().replaceChildren(h("div", { class: "shell" },
-    h("nav", { class: "side" }, h("div", { class: "brand" }, h("img", { src: "assets/mark.svg", alt: "" }), "wasla"), items.map(link), h("div", { class: "grow" }),
+    h("nav", { class: "side" }, h("div", { class: "brand" }, h("img", { src: "assets/mark.svg?v=2", alt: "" }), "wasla"), items.map(link), h("div", { class: "grow" }),
       h("a", { href: cardUrl(), target: "_blank", rel: "noopener", html: ICON.card + "<span>View my card ↗</span>" }),
       h("div", { class: "who" }, h("b", { style: { color: "var(--ink)", fontWeight: 500 } }, S.org.name), h("br"), S.user.email)),
     h("main", { id: "view" }),
