@@ -5,13 +5,13 @@
 <script>(function(){var p=location.pathname,i=p.search(/\/(c|join)\/[^/]*$/);var b=i>=0?p.slice(0,i+1):(p==="/app"?"/":p.replace(/[^/]*$/,""));document.write('<base href="'+b+'">')})()</script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Wasla</title>
-<meta name="theme-color" content="#e9e8e3">
+<meta name="theme-color" content="#f1f2f5">
 <link rel="icon" href="assets/favicon.png?v=2">
 <link rel="apple-touch-icon" href="assets/apple-touch-icon.png?v=2">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Geist:wght@300;400;500;600&family=Readex+Pro:wght@400;500&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@200;300;400;500;600&family=Readex+Pro:wght@300;400;500&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="assets/wasla.css?v=16">
 <style>
 body{min-height:100vh}
@@ -143,6 +143,34 @@ nav.tabbar{display:none}
   main{padding-top:calc(18px + env(safe-area-inset-top))}
   .hide-m{display:none}
 }
+
+/* ---------- holographic look (matches waslacard.com) ---------- */
+:root{--holo:linear-gradient(115deg,#1f3dff 0%,#5868ff 18%,#a98bff 34%,#ffb3e0 50%,#ff7a45 64%,#ffc4e6 74%,#4f86ff 88%,#1f3dff 100%);
+--orb:radial-gradient(circle at 34% 28%,#fff 0,#ffe3f3 14%,#b9a2ff 38%,#3a5bff 68%,#0d1440 100%);
+--yel:var(--holo);--char:#16171b;--char2:#2b2c31;--ink:#16171b;--muted:#6b6e78;--line:#e2e3e8}
+html{background:#f1f2f5}
+body{background:#f1f2f5;color:var(--char);font-family:Geist,"Readex Pro",system-ui,sans-serif}
+html[lang=ar] body{font-family:"Readex Pro",Geist,system-ui,sans-serif}
+.bgfx i:nth-child(1){background:var(--orb);opacity:.22;filter:blur(100px)}
+.bgfx i:nth-child(2){background:#fff;opacity:.9}
+.panel,.styletile,.plan{background:#fff!important;border-color:#e2e3e8!important;box-shadow:0 8px 28px rgba(22,23,27,.05)}
+.panel.char{background:#16171b!important;border-color:#16171b!important;position:relative;overflow:hidden}
+.panel.char:before{content:"";position:absolute;width:260px;height:260px;border-radius:50%;background:var(--orb);right:-110px;top:-120px;opacity:.45;pointer-events:none}
+.panel.char>*{position:relative}
+.styletile.on,.plan.cur{border-color:#16171b!important}
+nav.side a.on,nav.tabbar a.on,.btn.yel,.chip.yel,.ck.on,.funnel .f2 span,.pbars i.today b,nav.tabbar a.scanbtn svg{background:var(--holo)!important;background-size:220% 100%!important;color:#fff!important;animation:holo 10s linear infinite}
+nav.side a.on svg,nav.tabbar a.on svg{color:#fff}
+@keyframes holo{to{background-position:220% 0}}
+.btn.dark{background:#2b2c31}.btn.dark:hover{background:#16171b}
+.btn.soft,.chip{background:#fff}
+.bignums b,.hd h1{font-weight:300;letter-spacing:-.045em}
+.sec:before{content:"✳ ";color:#5868ff}
+.panel.char .sec:before{color:#a98bff}
+.pbars i b{background:#2b2c31}.pbars i.zero b{background:#d6d8de}
+.li .av{background:var(--orb);color:#fff}
+.panel.char .av{background:#2b2c31}
+input,select,textarea{border-radius:14px}
+@media (prefers-reduced-motion:reduce){nav.side a.on,nav.tabbar a.on,.btn.yel,.chip.yel{animation:none}}
 </style>
 </head>
 <body>
@@ -150,6 +178,6 @@ nav.tabbar{display:none}
 <div id="app"><div class="auth"><span class="spin"></span></div></div>
 <div class="scrim" id="scrim"></div><aside class="drawer" id="drawer"></aside>
 <script src="js/qrcode.js?v=16"></script>
-<script type="module" src="js/app.js?v=17"></script>
+<script type="module" src="js/app.js?v=18"></script>
 </body>
 </html>
