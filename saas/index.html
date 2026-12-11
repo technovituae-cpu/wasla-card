@@ -134,13 +134,23 @@ html[dir=rtl] .flow em{transform:scaleX(-1)}
 .toggle{display:inline-flex;padding:4px;border-radius:999px;gap:4px;margin-bottom:22px;background:#fff;border:1px solid var(--line)}
 .toggle button{height:38px;padding:0 16px;border-radius:999px;font-size:14px}.toggle button.on{background:#2b2c31;color:#fff}
 .save{font-size:11px;background:var(--holo);background-size:300%;color:#fff;border-radius:999px;padding:2px 8px;margin-inline-start:6px}
-.plans{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
-.plan{border-radius:30px;padding:26px;display:flex;flex-direction:column;gap:12px;background:#fff;border:1px solid var(--line)}
-.plan.pop{background:#16171b;color:#fff;border-color:#16171b;position:relative;overflow:hidden}.plan.pop:before{content:"";position:absolute;left:0;right:0;top:0;height:6px;background:var(--holo);background-size:200%;animation:holo 8s linear infinite}
-.plan.pop p,.plan.pop .per{color:#b8bac3}.plan.pop .ul div:before{box-shadow:inset 0 0 0 6px #16171b}
-.plan h3{font-size:18px;font-weight:500}.plan p{color:var(--muted);font-size:14px;min-height:42px}
-.price{font-size:44px;font-weight:300;letter-spacing:-.04em}.per{font-size:13px;color:var(--muted)}
-.plan .ul{font-size:14px;flex:1}.plan .btn{width:100%}.plan.pop .btn.dark{background:#fff;color:#16171b}
+.plans{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px;align-items:stretch}
+.plan{border-radius:28px;display:flex;flex-direction:column;background:#fff;border:1px solid var(--line);overflow:hidden}
+.ptop{padding:22px 20px 20px;display:flex;flex-direction:column;gap:10px;background:linear-gradient(160deg,#f2efff,#fff0f7 70%,#fff4ec);min-height:350px}
+.plan.free .ptop{background:#eceef3}
+.plan.pop{box-shadow:0 0 0 2px #16171b}.plan.pop .ptop{background:#16171b;color:#fff;position:relative}.plan.pop .ptop:before{content:"";position:absolute;left:0;right:0;top:0;height:5px;background:var(--holo);background-size:200%;animation:holo 8s linear infinite}
+.plan.pop .per,.plan.pop .pdesc{color:#c3c5cd}.plan.pop .ub{background:rgba(255,255,255,.14);color:#fff}.plan.pop .btn.dark{background:#fff;color:#16171b}
+.plan h3{font-size:18px;font-weight:500}.phd{display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap}
+.ub{font-size:11.5px;font-weight:500;border-radius:999px;padding:4px 10px;background:#fff;color:#16171b;white-space:nowrap;border:1px solid rgba(22,23,27,.06)}
+.price{font-size:clamp(28px,2.4vw,36px);font-weight:300;letter-spacing:-.04em;line-height:1;margin-top:8px;white-space:nowrap}.price small{font-size:14px;letter-spacing:0;margin-inline-start:5px;font-weight:400}
+.per{font-size:13px;color:var(--muted)}.pdesc{font-size:14px;color:#3d4148;flex:1;margin-top:6px}
+.padd{border-top:1px solid rgba(22,23,27,.1);padding-top:10px;font-size:13px;display:grid;gap:2px}.padd small{color:var(--muted)}.padd strong{font-size:18px;font-weight:500}
+.plan .btn{width:100%;margin-top:6px}
+.pbody{padding:18px 20px 22px;display:grid;gap:10px;align-content:start;font-size:14px;background:#fbfbfc;flex:1}
+.pbody .plus{font-weight:500}.pbody .pg{font-size:12px;color:var(--muted);margin-top:6px}
+.pbody ul{list-style:none;display:grid;gap:10px;padding:0;margin:0}.pbody li{display:flex;gap:10px;align-items:flex-start;line-height:1.35}
+.pbody li i{width:22px;height:22px;flex:none;border-radius:7px;background:#eceef3;display:grid;place-items:center;color:#16171b}
+.plan.pop .pbody li i{background:#16171b;color:#fff}
 .tag{align-self:flex-start;font-size:11.5px;font-weight:600;border-radius:999px;padding:4px 10px;background:var(--holo);background-size:300%;color:#fff}
 .addon{margin-top:14px;border-radius:30px;padding:22px 26px;display:flex;align-items:center;gap:22px;flex-wrap:wrap;background:#fff;border:1px solid var(--line)}
 .nfc{width:160px;aspect-ratio:1.586;border-radius:14px;background:var(--holo);background-size:200% 200%;animation:holo 12s linear infinite;color:#fff;padding:12px;display:flex;flex-direction:column;justify-content:space-between;font-size:11px;flex:none;box-shadow:0 16px 34px rgba(31,61,255,.3);transform:rotate(-5deg)}
@@ -160,9 +170,10 @@ footer{padding:40px 0 60px;color:var(--muted);font-size:13px}
 .fgrid{display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap;border-top:1px solid var(--line);padding-top:24px}
 .reveal{opacity:0;transform:translateY(22px);transition:opacity .8s cubic-bezier(.2,.8,.2,1),transform .8s cubic-bezier(.2,.8,.2,1)}.reveal.in{opacity:1;transform:none}
 @media (prefers-reduced-motion:reduce){*{animation:none!important}.reveal{opacity:1;transform:none}}
-@media(max-width:980px){.hero,.split,.order,.band2{grid-template-columns:1fr}.hero{min-height:0}.steps,.plans{grid-template-columns:1fr 1fr}.links{display:none}.stage{height:480px}
+@media(max-width:1250px){.plans{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:980px){.hero,.split,.order,.band2{grid-template-columns:1fr}.hero{min-height:0}.steps{grid-template-columns:1fr 1fr}.plans{grid-template-columns:repeat(2,minmax(0,1fr))}.links{display:none}.stage{height:480px}
  .bento{grid-template-columns:1fr 1fr;grid-template-areas:"a c" "b b" "d c" "e f" "g g" "h h"}.band{grid-template-columns:1fr}.pill.alt{display:none}}
-@media(max-width:620px){.steps,.plans,.two{grid-template-columns:1fr}.toastx{bottom:-2%;right:2%}.tc.c2{left:2%}.hero{padding-top:10px}section{padding:50px 0}.acts .hide-s{display:none}
+@media(max-width:620px){.steps,.plans,.two{grid-template-columns:1fr}.ptop{min-height:0}.toastx{bottom:-2%;right:2%}.tc.c2{left:2%}.hero{padding-top:10px}section{padding:50px 0}.acts .hide-s{display:none}
  .stage{height:400px}.tc{width:250px}.tc.c2{top:36%}.chipf{display:none}.qr{width:56px;height:56px}
  .bento{grid-template-columns:1fr;grid-template-areas:"a" "b" "c" "d" "e" "f" "g" "h"}.t-g,.t-h{flex-direction:column;align-items:stretch}.bub{width:100%}.minis i{width:84px}
  .mailf{flex-wrap:wrap}.mailf .ast{display:none}.mailf .btn{width:100%}}
@@ -297,26 +308,35 @@ footer{padding:40px 0 60px;color:var(--muted);font-size:13px}
 </div></div></footer>
 
 <script type="module">
-import { sb, cardLink, waLink, appLink } from "./js/lib.js?v=16";
+import { sb, cardLink, waLink, appLink } from "./js/lib.js?v=17";
 
 // ---- Edit prices and sales contact here ----
 const SALES_WHATSAPP = "971585848149";
 const DEMO_SLUG = "abdelrahman-elsayyad";
 const PLANS = [
-  { k: "free",  m: 0,  y: 0,  seat: false },
-  { k: "pro",   m: 29, y: 23, seat: false },
-  { k: "teams", m: 25, y: 20, seat: true, pop: true },
-  { k: "odoo",  m: 39, y: 31, seat: true },
+  { k: "free",     m: 0,  y: 0 },
+  { k: "premium",  m: 24, y: 19 },
+  { k: "pro",      m: 49, y: 39, pop: true },
+  { k: "business", m: 25, y: 20, seat: true, min: 5 },
+  { k: "ent",      custom: true, seat: true },
 ];
 const NFC_PRICE = 79;
 // ---------------------------------------------
 
 const T = {
   en: {
-    free_n: "Free", free_d: "For trying Wasla on your own.", free_f: ["1 digital card", "QR code & link", "Paper card scanner", "Up to 50 contacts", "Wasla footer on your card"],
-    pro_n: "Pro", pro_d: "For professionals who network every week.", pro_f: ["Up to 5 cards", "All designs & colours", "Studio photo finish", "Apple Wallet card", "Unlimited contacts", "No Wasla footer"],
-    teams_n: "Teams", teams_d: "For sales teams and event stands.", teams_f: ["Everything in Pro", "Company branding on all cards", "Invite & manage your team", "Events & team dashboard", "Export to Excel"],
-    odoo_n: "Teams + Odoo", odoo_d: "For teams that sell with Odoo CRM.", odoo_f: ["Everything in Teams", "Automatic Odoo CRM leads", "Event & interest tags in Odoo", "Setup help from our Odoo team"],
+    free_n: "Free", free_u: "For individuals", free_d: "Share your card, build your network and turn good meetings into good business.", free_plus: "",
+    free_g: [["", ["1 digital business card", "Unlimited sharing", "Up to 50 contacts", "Paper card scanner (English & Arabic)", "QR code, link, email & WhatsApp sharing", "Add to Apple or Google Wallet", "Personal email signature", "Virtual backgrounds", "Lead capture form on your card"]]],
+    premium_n: "Premium", premium_u: "For individuals", premium_d: "Stand out with up to five custom-branded cards and your logo on every card.", premium_plus: "Everything in Free, plus:",
+    premium_g: [["", ["Create up to five digital business cards", "Your logo, colours and layouts", "Cover photo and studio photo finish", "Unlimited contacts", "Remove Wasla branding"]]],
+    pro_n: "Pro", pro_u: "For individuals", pro_d: "Follow up faster and never lose a lead — every contact with details and notes, ready to act on.", pro_plus: "Everything in Premium, plus:",
+    pro_g: [["", ["Ready-made WhatsApp and email thank-yous", "Contact notes, status and interests", "Export contacts to Excel, Google and Outlook", "Odoo CRM integration", "Zapier, Make and n8n webhooks", "Connect HubSpot, Salesforce, Zoho and more via Zapier"]]],
+    business_n: "Business", business_u: "For teams", business_d: "Manage your team, capture leads at events and send everything to your CRM.", business_plus: "Everything in Pro, plus:",
+    business_g: [["Professional presence", ["Digital business cards for your whole team", "Company logo and colours on every card", "Invite and remove people in one click"]], ["Lead capture", ["Event mode with your hall and stand", "Team paper card scanning", "Every contact tagged with the event"]], ["Sync & insights", ["Odoo CRM leads for the whole team", "Team dashboard: contacts per rep and per event", "Shared contacts and Excel export"]]],
+    per_card: "per card, one-time", business_note: "per person / month, billed yearly, from 5 people", business_note_m: "per person / month, from 5 people", addon_h: "NFC cards", addon_p: "Optional add-on",
+    ent_n: "Enterprise", ent_u: "For organisations", ent_d: "Volume pricing, set-up by our Odoo team and support tailored to your organisation.", ent_plus: "Everything in Business, plus:",
+    ent_g: [["Platform", ["Several teams and admins"]], ["Commercial", ["Custom contract terms", "Volume-based pricing", "Invoice billing"]], ["Support", ["Odoo CRM set up by our Odoo team", "Onboarding and NFC card printing", "Dedicated account manager", "Priority support"]]],
+    custom: "Custom", custom_p: "Pricing and terms tailored to your organisation", contact_sales: "Book a demo", get_started: "Get started", choose_x: "Choose {n}", free_forever: "Free forever", billed_y: "Billed annually", billed_m: "Billed monthly",
     per_m: "per month", per_y: "per month, billed yearly", per_seat_m: "per person / month", per_seat_y: "per person / month, billed yearly", forever: "forever", free_price: "Free",
     start: "Start free", choose: "Choose", popular: "Most popular", sum_plan: "Plan", sum_nfc: "NFC cards", sum_tot: "Estimated total", sum_y: "/ year", sum_m: "/ month", sum_once: "one-time",
     sent_h: "Thank you — order received", sent_p: "We'll contact you within one working day to confirm and set up your account.", sent_wa: "Also message us on WhatsApp",
@@ -367,10 +387,18 @@ const T = {
     o_plan: "الخطة", o_bill: "طريقة الفوترة", o_seats: "عدد الأشخاص", o_nfc: "بطاقات NFC", o_name: "اسمك", o_co: "الشركة", o_mail: "البريد الإلكتروني للعمل", o_phone: "الجوال / واتساب", o_msg: "ملاحظات إضافية (اختياري)",
     o_err: "يرجى كتابة اسمك وبريدك أو رقم جوالك.", o_send: "أرسل طلبي", o_note: "لا دفع الآن، سنؤكد كل التفاصيل معك أولاً.",
     foot: "بطاقات أعمال رقمية تتابع عنك. صُنعت في دبي.", contact: "تواصل معنا",
-    free_n: "مجاني", free_d: "لتجربة وصلة بنفسك.", free_f: ["بطاقة رقمية واحدة", "رمز QR ورابط", "ماسح البطاقات الورقية", "حتى 50 جهة اتصال", "شعار وصلة على بطاقتك"],
-    pro_n: "احترافي", pro_d: "للمحترفين الذين يتواصلون كل أسبوع.", pro_f: ["حتى 5 بطاقات", "كل التصاميم والألوان", "صورة بجودة الاستوديو", "بطاقة في Apple Wallet", "جهات اتصال بلا حدود", "بدون شعار وصلة"],
-    teams_n: "الفرق", teams_d: "لفرق المبيعات وأجنحة المعارض.", teams_f: ["كل مزايا الاحترافي", "هوية الشركة على كل البطاقات", "ادعُ فريقك وأدِره", "الفعاليات ولوحة الفريق", "التصدير إلى Excel"],
-    odoo_n: "الفرق + Odoo", odoo_d: "للفرق التي تبيع عبر Odoo CRM.", odoo_f: ["كل مزايا الفرق", "عملاء محتملون في Odoo تلقائياً", "وسوم الفعالية والاهتمامات في Odoo", "مساعدة في الإعداد من فريق Odoo لدينا"],
+    free_n: "مجاني", free_u: "للأفراد", free_d: "شارك بطاقتك ووسّع شبكة علاقاتك وحوّل لقاءاتك إلى أعمال.", free_plus: "",
+    free_g: [["", ["بطاقة أعمال رقمية واحدة", "مشاركة بلا حدود", "حتى 50 جهة اتصال", "ماسح البطاقات الورقية (عربي وإنجليزي)", "مشاركة عبر QR والرابط والبريد وواتساب", "أضفها إلى Apple Wallet أو Google Wallet", "توقيع بريد إلكتروني شخصي", "خلفيات للاجتماعات المرئية", "نموذج جمع بيانات على بطاقتك"]]],
+    premium_n: "بريميوم", premium_u: "للأفراد", premium_d: "تميّز بما يصل إلى خمس بطاقات بهويتك وشعارك على كل بطاقة.", premium_plus: "كل مزايا المجاني، بالإضافة إلى:",
+    premium_g: [["", ["حتى خمس بطاقات أعمال رقمية", "شعارك وألوانك وتصاميمك", "صورة غلاف وصورة بجودة الاستوديو", "جهات اتصال بلا حدود", "إزالة شعار وصلة"]]],
+    pro_n: "احترافي", pro_u: "للأفراد", pro_d: "تابع أسرع ولا تخسر أي عميل، كل جهة اتصال بتفاصيلها وملاحظاتها.", pro_plus: "كل مزايا بريميوم، بالإضافة إلى:",
+    pro_g: [["", ["رسائل شكر جاهزة عبر واتساب والبريد", "ملاحظات وحالة واهتمامات لكل جهة اتصال", "تصدير إلى Excel وGoogle وOutlook", "التكامل مع Odoo CRM", "Webhooks لـ Zapier وMake وn8n", "ربط HubSpot وSalesforce وZoho وغيرها عبر Zapier"]]],
+    business_n: "الأعمال", business_u: "للفرق", business_d: "أدِر فريقك واجمع العملاء في الفعاليات وأرسل كل شيء إلى نظام CRM.", business_plus: "كل مزايا الاحترافي، بالإضافة إلى:",
+    business_g: [["الحضور المهني", ["بطاقات رقمية لكل فريقك", "شعار الشركة وألوانها على كل بطاقة", "إضافة الأشخاص وإزالتهم بنقرة"]], ["جمع العملاء", ["وضع الفعاليات مع القاعة والجناح", "مسح البطاقات الورقية للفريق", "ربط كل جهة اتصال بالفعالية"]], ["المزامنة والتقارير", ["عملاء Odoo CRM لكل الفريق", "لوحة الفريق: لكل مندوب ولكل فعالية", "جهات اتصال مشتركة وتصدير Excel"]]],
+    business_note: "للشخص شهرياً، يُدفع سنوياً، من 5 أشخاص", business_note_m: "للشخص شهرياً، من 5 أشخاص", addon_h: "بطاقات NFC", addon_p: "إضافة اختيارية",
+    ent_n: "المؤسسات", ent_u: "للمؤسسات", ent_d: "أسعار كميات وإعداد من فريق Odoo لدينا ودعم مصمم لمؤسستك.", ent_plus: "كل مزايا الأعمال، بالإضافة إلى:",
+    ent_g: [["المنصة", ["عدة فرق ومديرين"]], ["تجاري", ["شروط تعاقد مخصصة", "أسعار حسب الكمية", "الدفع بالفاتورة"]], ["الدعم", ["إعداد Odoo CRM بواسطة فريقنا", "مساعدة في الإعداد وطباعة بطاقات NFC", "مدير حساب مخصص", "دعم بأولوية"]]],
+    custom: "حسب الطلب", custom_p: "أسعار وشروط مصممة لمؤسستك", contact_sales: "احجز عرضاً", get_started: "ابدأ الآن", choose_x: "اختر {n}", free_forever: "مجاني دائماً", billed_y: "يُدفع سنوياً", billed_m: "يُدفع شهرياً",
     per_m: "شهرياً", per_y: "شهرياً، يُدفع سنوياً", per_seat_m: "للشخص شهرياً", per_seat_y: "للشخص شهرياً، يُدفع سنوياً", forever: "دائماً", free_price: "مجاناً",
     start: "ابدأ مجاناً", choose: "اختر", popular: "الأكثر طلباً", sum_plan: "الخطة", sum_nfc: "بطاقات NFC", sum_tot: "الإجمالي التقديري", sum_y: "/ سنوياً", sum_m: "/ شهرياً", sum_once: "دفعة واحدة",
     sent_h: "شكراً لك، وصلنا طلبك", sent_p: "سنتواصل معك خلال يوم عمل واحد لتأكيد الطلب وإعداد حسابك.", sent_wa: "راسلنا أيضاً على واتساب",
@@ -396,21 +424,28 @@ function applyLang() {
   renderPlans(); renderSelect(); summary();
 }
 function renderPlans() {
+  const ck = '<svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m3.5 8.5 3 3 6-7"/></svg>';
   $("plans").innerHTML = PLANS.map((p) => {
-    const price = billing === "yearly" ? p.y : p.m;
-    const per = p.m === 0 ? t("forever") : p.seat ? t(billing === "yearly" ? "per_seat_y" : "per_seat_m") : t(billing === "yearly" ? "per_y" : "per_m");
-    return `<div class="plan glass ${p.pop ? "pop" : ""}">${p.pop ? `<span class="tag">${esc(t("popular"))}</span>` : ""}<h3>${esc(t(p.k + "_n"))}</h3><p>${esc(t(p.k + "_d"))}</p>
-      <div><div class="price">${price === 0 ? esc(t("free_price")) : esc(fmt(price))}</div><div class="per">${esc(per)}</div></div>
-      <div class="ul">${t(p.k + "_f").map((f) => `<div>${esc(f)}</div>`).join("")}</div>
-      ${p.k === "free" ? `<a class="btn outline" href="app.html#signup">${esc(t("start"))}</a>` : `<button class="btn dark" type="button" data-order="${p.k}">${esc(t("choose"))}</button>`}</div>`;
+    const y = billing === "yearly", price = y ? p.y : p.m;
+    const note = p.custom ? t("custom_p") : p.m === 0 ? t("free_forever") : p.seat ? t(y ? "business_note" : "business_note_m") : t(y ? "billed_y" : "billed_m");
+    const cta = p.k === "free" ? `<a class="btn outline" href="app.html#signup">${esc(t("get_started"))}</a>`
+      : `<button class="btn ${p.custom ? "outline" : "dark"}" type="button" data-order="${p.k}">${esc(p.custom ? t("contact_sales") : t("choose_x").replace("{n}", t(p.k + "_n")))}</button>`;
+    const groups = t(p.k + "_g").map(([g, items]) => `${g ? `<div class="pg">${esc(g)}</div>` : ""}<ul>${items.map((f) => `<li><i>${ck}</i><span>${esc(f)}</span></li>`).join("")}</ul>`).join("");
+    const addon = p.k === "business" ? `<div class="padd"><b>${esc(t("addon_h"))}</b><small>${esc(t("addon_p"))}</small><div><strong>${esc(fmt(NFC_PRICE))}</strong> ${esc(t("per_card"))}</div></div>` : "";
+    return `<div class="plan ${p.k === "free" ? "free" : ""} ${p.pop ? "pop" : ""}">
+      <div class="ptop"><div class="phd"><h3>${esc(t(p.k + "_n"))}</h3><span class="ub">${esc(t(p.k + "_u"))}</span></div>
+        <div class="price">${p.custom ? esc(t("custom")) : price === 0 ? esc(fmt(0)) : esc(fmt(price))}${!p.custom && price ? `<small>/ ${esc(lang === "ar" ? "شهرياً" : "month")}</small>` : ""}</div>
+        <div class="per">${esc(note)}</div><p class="pdesc">${esc(t(p.k + "_d"))}</p>${addon}${cta}</div>
+      <div class="pbody">${t(p.k + "_plus") ? `<div class="plus">${esc(t(p.k + "_plus"))}</div>` : ""}${groups}</div></div>`;
   }).join("");
 }
 const sel = $("oPlan"), bill = $("oBill"), seats = $("oSeats"), nfc = $("oNfc");
-function renderSelect() { const v = sel.value || "teams"; sel.innerHTML = PLANS.filter((p) => p.k !== "free").map((p) => `<option value="${p.k}">${esc(t(p.k + "_n"))}</option>`).join("") + `<option value="nfc">${esc(t("nfc_h"))}</option>`; sel.value = v; }
+function renderSelect() { const v = sel.value || "business"; sel.innerHTML = PLANS.filter((p) => p.k !== "free").map((p) => `<option value="${p.k}">${esc(t(p.k + "_n"))}</option>`).join("") + `<option value="nfc">${esc(t("nfc_h"))}</option>`; sel.value = v; }
 function summary() {
   const p = PLANS.find((x) => x.k === sel.value), n = Math.max(1, +seats.value || 1), q = Math.max(0, +nfc.value || 0), yearly = bill.value === "yearly";
   let rows = "", total = 0;
-  if (p) { const unit = yearly ? p.y : p.m, line = (p.seat ? unit * n : unit) * (yearly ? 12 : 1); total += line;
+  if (p && p.custom) { rows += `<div><span>${esc(t("sum_plan"))}: ${esc(t(p.k + "_n"))} × ${n}</span><span>${esc(t("custom"))}</span></div>`; }
+  else if (p) { const unit = yearly ? p.y : p.m, line = (p.seat ? unit * n : unit) * (yearly ? 12 : 1); total += line;
     rows += `<div><span>${esc(t("sum_plan"))}: ${esc(t(p.k + "_n"))}${p.seat ? ` × ${n}` : ""}</span><span>${esc(fmt(line))} ${esc(t(yearly ? "sum_y" : "sum_m"))}</span></div>`; }
   if (q) { const line = q * NFC_PRICE; rows += `<div><span>${esc(t("sum_nfc"))} × ${q}</span><span>${esc(fmt(line))} ${esc(t("sum_once"))}</span></div>`; total += line; }
   $("sum").innerHTML = rows ? rows + `<div class="tot"><span>${esc(t("sum_tot"))}</span><span>${esc(fmt(total))}</span></div>` : "";
@@ -418,7 +453,7 @@ function summary() {
 [sel, bill, seats, nfc].forEach((x) => x.addEventListener("input", summary));
 document.addEventListener("click", (e) => {
   const o = e.target.closest("[data-order]");
-  if (o) { const k = o.dataset.order; if (k === "nfc") { if (!+nfc.value) nfc.value = 1; } else { sel.value = k; seats.value = Math.max(+seats.value || 1, k === "teams" || k === "odoo" ? 5 : 1); }
+  if (o) { const k = o.dataset.order; if (k === "nfc") { if (!+nfc.value) nfc.value = 1; } else { sel.value = k; seats.value = Math.max(+seats.value || 1, k === "business" ? 5 : k === "ent" ? 100 : 1); }
     bill.value = billing; summary(); $("order").scrollIntoView({ behavior: "smooth" }); return; }
   const b = e.target.closest(".toggle button"); if (b) { billing = b.dataset.b; document.querySelectorAll(".toggle button").forEach((x) => x.classList.toggle("on", x === b)); renderPlans(); }
 });
