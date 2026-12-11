@@ -1,6 +1,6 @@
 // Wasla dashboard: sign-in, onboarding, card editor, scanner, leads, team, events, settings.
 import { cardLink, joinLink, appLink, BASE, sb, FN, photoUrl, h, $, $$, toast, waLink, digits, qrSvg, qrPng, download, leadVcard, parseCard, loadImg, canvasOf, toBlob, composePortrait, cropPortrait } from "./lib.js?v=17";
-import { SUPABASE_ANON_KEY } from "./config.js?v=16";
+import { SUPABASE_ANON_KEY, SUPABASE_URL } from "./config.js?v=16";
 import { FIELDS, FIELD, GROUPS, icon as fIcon, linkHref } from "./fields.js?v=1";
 
 const S = { user: null, org: null, role: "member", card: null, settings: null, events: [], fx: {} };
@@ -112,10 +112,27 @@ function authView(mode = joinCode || location.hash === "#signup" || QS.has("sign
   };
   const eye = h("button", { type: "button", class: "eye", "aria-label": "Show password", onclick: () => { const show = pass.type === "password"; pass.type = show ? "text" : "password"; eye.setAttribute("aria-label", show ? "Hide password" : "Show password"); eye.classList.toggle("on", show); },
     html: '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>' });
+  // Google / Apple / Microsoft: a button shows only when that provider is switched on in Supabase Auth.
+  const PROV = [["google", "Google", '<svg viewBox="0 0 24 24" width="18" height="18"><path fill="#4285F4" d="M22.5 12.3c0-.8-.1-1.5-.2-2.2H12v4.2h5.9a5 5 0 0 1-2.2 3.3v2.7h3.6c2-1.9 3.2-4.7 3.2-8z"/><path fill="#34A853" d="M12 23c3 0 5.5-1 7.3-2.7l-3.6-2.7c-1 .7-2.2 1.1-3.7 1.1-2.9 0-5.3-1.9-6.2-4.5H2.1v2.8A11 11 0 0 0 12 23z"/><path fill="#FBBC05" d="M5.8 14.2a6.6 6.6 0 0 1 0-4.3V7.1H2.1a11 11 0 0 0 0 9.9z"/><path fill="#EA4335" d="M12 5.4c1.6 0 3.1.6 4.2 1.7l3.2-3.2A11 11 0 0 0 2.1 7.1l3.7 2.8C6.7 7.3 9.1 5.4 12 5.4z"/></svg>'],
+    ["apple", "Apple", '<svg viewBox="0 0 24 24" width="18" height="18" fill="#000"><path d="M16.4 12.6c0-2.6 2.1-3.8 2.2-3.9-1.2-1.8-3.1-2-3.7-2-1.6-.2-3.1.9-3.9.9-.8 0-2-.9-3.4-.9-1.7 0-3.3 1-4.2 2.6-1.8 3.1-.5 7.7 1.3 10.2.9 1.2 1.9 2.6 3.2 2.6 1.3-.1 1.8-.8 3.3-.8 1.6 0 2 .8 3.4.8s2.3-1.3 3.1-2.5c1-1.4 1.4-2.8 1.4-2.9-.1 0-2.7-1-2.7-4.1zM13.9 5c.7-.9 1.2-2 1-3.2-1 .1-2.2.7-2.9 1.5-.6.7-1.2 1.9-1 3.1 1.1 0 2.2-.6 2.9-1.4z"/></svg>'],
+    ["azure", "Microsoft", '<svg viewBox="0 0 24 24" width="17" height="17"><path fill="#F25022" d="M2 2h9.5v9.5H2z"/><path fill="#7FBA00" d="M12.5 2H22v9.5h-9.5z"/><path fill="#00A4EF" d="M2 12.5h9.5V22H2z"/><path fill="#FFB900" d="M12.5 12.5H22V22h-9.5z"/></svg>']];
+  const social = h("div", { class: "social", hidden: true });
+  const oauth = async (prov) => {
+    const { error } = await sb.auth.signInWithOAuth({ provider: prov, options: { redirectTo: joinCode ? joinLink(joinCode) : appLink(), ...(prov === "azure" ? { scopes: "email openid profile" } : {}) } });
+    if (error) { err.hidden = false; err.textContent = error.message; }
+  };
+  (async () => {
+    try {
+      S.providers = S.providers || (await (await fetch(`${SUPABASE_URL}/auth/v1/settings`, { headers: { apikey: SUPABASE_ANON_KEY } })).json()).external || {};
+      const on = PROV.filter(([k]) => S.providers[k]);
+      if (on.length) { social.hidden = false; social.replaceChildren(h("div", { class: "orline" }, h("span", {}, "or continue with")),
+        h("div", { class: "sbtns" }, on.map(([k, n, ic]) => h("button", { type: "button", class: "sbtn", "aria-label": `Continue with ${n}`, title: `Continue with ${n}`, onclick: () => oauth(k), html: ic + `<span>${n}</span>` })))); }
+    } catch {}
+  })();
   f.replaceChildren(
     h("label", { class: "f" }, "Your email", email),
     h("label", { class: "f" }, h("span", { class: "row", style: { justifyContent: "space-between" } }, mode === "up" ? "Create password" : "Password", mode === "in" ? h("button", { type: "button", class: "linkbtn", onclick: forgot }, "Forgot password?") : null), h("div", { class: "pw" }, pass, eye)),
-    err, btn);
+    err, btn, social);
   const title = joinCode ? "Join your team" : mode === "up" ? "Create an account" : "Welcome back";
   const sub = joinCode ? "Create your account to get your team card." : mode === "up" ? "Get your free digital business card — share it with a tap, scan paper cards and follow up on WhatsApp." : "Sign in to your cards, contacts and follow-ups.";
   app().replaceChildren(h("div", { class: "auth2" }, h("div", { class: "authcard" },
