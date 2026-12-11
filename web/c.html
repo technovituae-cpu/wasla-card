@@ -115,6 +115,24 @@ body.full .joinbar{background:rgba(255,255,255,.12);border-color:rgba(255,255,25
 .js-in b{font-size:15px}.js-in p{font-size:13px;color:#5c635e;margin-top:2px}
 .js-ic{width:40px;height:40px;border-radius:50%;background:#daebe3;display:grid;place-items:center;flex:none}
 .js-act{display:flex;gap:8px;width:100%}.js-act .btn{flex:1}
+/* extra details, links, banner & centered layouts */
+.nm-acc{font-size:.55em;font-weight:400;color:var(--muted);letter-spacing:0;white-space:nowrap}
+.hl{color:var(--muted);font-size:14px;margin-top:6px;line-height:1.45}
+.rows .ri.bk{background:var(--panel);color:var(--ink)}
+.rows a.cp{cursor:copy}
+.card.extra{padding:10px 12px}body.full .card.extra{background:var(--card);border-radius:28px;padding:10px 12px}
+.banner .bn{height:170px;border-radius:30px;background:linear-gradient(135deg,var(--accent),color-mix(in srgb,var(--accent) 55%,#fff));background-size:cover;background-position:center;position:relative;display:flex;justify-content:flex-end;align-items:flex-start;padding:16px}
+.banner .bn .lg,.centered .lg,.classic .cover .lg{background:rgba(255,255,255,.94);border-radius:14px;padding:7px 11px;display:flex;max-width:55%}
+.banner .bn .lg img,.centered .lg img{max-height:28px;max-width:100%;object-fit:contain}.banner .bn .lg span,.centered .lg span{font-weight:600;font-size:13px;color:#1f2421}
+.banner .av{width:124px;height:124px;border-radius:50%;border:6px solid var(--card);margin:-66px 0 0 16px;font-size:40px;position:relative}
+html[dir=rtl] .banner .av{margin:-66px 16px 0 0}
+.banner .bh{padding:12px 10px 16px}.banner .sub{color:var(--muted);font-size:15px;margin-top:6px}.banner .status{color:var(--muted)}
+.card.centered{padding:26px 18px 14px;text-align:center}
+.centered .lg{margin:0 auto 18px;width:max-content;background:var(--panel)}
+.centered .av{width:150px;height:150px;border-radius:50%;margin:0 auto;font-size:48px}
+.centered .bh{padding:14px 6px 16px}.centered .sub{color:var(--muted);font-size:15px;margin-top:6px}.centered .status{color:var(--muted)}
+.centered .rows{text-align:start}
+html.pv .qrfab{display:none}
 .center{min-height:80vh;display:grid;place-items:center;text-align:center;padding:24px}
 </style>
 </head>
@@ -123,7 +141,9 @@ body.full .joinbar{background:rgba(255,255,255,.12);border-color:rgba(255,255,25
 <div id="root" class="center"><span class="spin"></span></div>
 <script src="js/qrcode.js?v=9"></script>
 <script type="module">
-import { cardLink, appLink, sb, FN, photoUrl, h, $, $$, toast, waLink, digits, qrSvg, qrPng, download } from "./js/lib.js?v=16";
+import { cardLink, appLink, sb, FN, photoUrl, h, $, $$, toast, waLink, digits, qrSvg, qrPng, download } from "./js/lib.js?v=17";
+import { icon as fIcon, FIELD, linkHref, linkText } from "./js/fields.js?v=1";
+const QP = new URLSearchParams(location.search), PREVIEW = QP.has("preview") && window.parent !== window;
 
 const slug = (location.pathname.split("/c/")[1] || new URLSearchParams(location.search).get("s") || "").split("/")[0].toLowerCase();
 const here = cardLink(slug);
@@ -178,45 +198,66 @@ function render() {
   document.body.classList.toggle("full", C.layout === "full"); applyTheme();
   const nameLines = ar && C.name_ar ? [C.name_ar] : [C.first_name, C.last_name].filter(Boolean);
   const nm = h("div", { class: "name" }); nameLines.forEach((p, i) => { if (i) nm.append(h("br")); nm.append(p); });
+  if (C.accreditations) nm.append(h("span", { class: "nm-acc" }, ", " + C.accreditations));
+  const hl = C.headline ? h("div", { class: "hl" }, C.headline) : null;
   const status = (ar && C.status_line_ar) || C.status_line || (C.event ? `${ar ? "في" : "At"} ${C.event.name}` : "");
   const photo = C.photo_path ? h("img", { src: photoUrl(C.photo_path, C._v), alt: "" }) : h("div", { class: "ini" }, ((C.first_name[0] || "") + (C.last_name[0] || "")).toUpperCase());
   const subtitle = [ar && C.company_ar ? C.company_ar : C.company].filter(Boolean).join("");
-  const logo = C.org_logo ? h("img", { src: photoUrl(C.org_logo), alt: C.org_name }) : h("span", { class: "org" }, C.org_name || "");
+  const logoPath = C.logo_path || C.org_logo;
+  const logo = logoPath ? h("img", { src: photoUrl(logoPath, C._v), alt: C.org_name }) : h("span", { class: "org" }, C.org_name || "");
+  const logoChip = () => C.kind !== "personal" && (logoPath || C.org_name) ? h("div", { class: "lg" }, logoPath ? h("img", { src: photoUrl(logoPath, C._v), alt: C.org_name || "" }) : h("span", {}, C.org_name)) : null;
   const langBtn = h("button", { class: "pill", type: "button", onclick: () => { lang = ar ? "en" : "ar"; try { localStorage.setItem("wl-lang", lang); } catch (e) {} render(); } }, ar ? "English" : "العربية");
   const icon = (key, href, bg, label, ext) => h("a", { class: "ic", href, style: { background: bg }, "aria-label": label, target: ext ? "_blank" : null, rel: ext ? "noopener" : null, html: icons[key] });
 
   const swapSheet = buildSwap(t);
-  const L = C.layout || "framed", circle = L === "classic" || L === "minimal";
+  const L = C.layout || "framed", circle = ["classic", "minimal", "banner", "center", "centered"].includes(L);
   const saveBtn = (cls = "") => h("a", { class: "btn dark " + cls, href: `${FN("vcard")}?slug=${encodeURIComponent(C.slug)}&site=${encodeURIComponent(here)}`, onclick: () => { if (showFree()) setTimeout(() => joinSheet(T[lang]), 1800); } }, t.save);
-  const titleLine = [(ar && C.title_ar) || C.title, subtitle].filter(Boolean).join(" · ");
+  const roleTxt = [(ar && C.title_ar) || C.title, C.department].filter(Boolean).join(", ");
+  const titleLine = [roleTxt, subtitle].filter(Boolean).join(" · ");
   const statusEl = status ? h("div", { class: "status" }, h("i"), h("span", {}, status)) : null;
   const avatar = () => { const d = h("div", { class: "av" }); if (C.photo_path) { const im = h("img", { src: photoUrl(C.photo_path.replace(/\.(\w+)$/, ".vcf.jpg"), C._v), alt: "" }); im.onerror = () => { im.onerror = null; im.src = photoUrl(C.photo_path, C._v); }; d.append(im); } else d.append(((C.first_name[0] || "") + (C.last_name[0] || "")).toUpperCase()); return d; };
   const row = (key, label, value, href, ext) => h("a", { href, target: ext ? "_blank" : null, rel: ext ? "noopener" : null }, h("span", { class: "ri", html: icons[key] }), h("span", { class: "rt" }, h("small", {}, label), h("span", {}, value)));
-  const rows = () => h("div", { class: "rows" },
-    C.phone ? row("call", ar ? "الجوال" : "Mobile", C.phone, `tel:${C.phone.replace(/[^\d+]/g, "")}`) : null,
-    C.whatsapp ? row("wa", "WhatsApp", "+" + digits(C.whatsapp), waLink(C.whatsapp), true) : null,
-    C.email ? row("mail", ar ? "البريد" : "Email", C.email, `mailto:${C.email}`) : null,
+  const linkRow = (it) => { const f = FIELD[it.t] || FIELD.link, href = linkHref(it.t, it.v), txt = linkText(it.t, it.v);
+    return h("a", { href: href || "#", class: href ? "" : "cp", target: href ? "_blank" : null, rel: href ? "noopener" : null,
+      onclick: href ? null : async (e) => { e.preventDefault(); try { await navigator.clipboard.writeText(it.v); toast((ar ? "تم النسخ: " : "Copied: ") + it.v); } catch (er) { toast(it.v); } } },
+      h("span", { class: "ri bk", html: fIcon(f.k) }), h("span", { class: "rt" }, h("small", {}, it.l || (ar && f.ar) || f.n), h("span", {}, txt))); };
+  const links = (Array.isArray(C.links) ? C.links : []).filter((it) => it && it.v && String(it.v).trim());
+  const rows = (compact) => h("div", { class: "rows" },
+    compact ? null : C.phone ? row("call", ar ? "الجوال" : "Mobile", C.phone, `tel:${C.phone.replace(/[^\d+]/g, "")}`) : null,
+    compact ? null : C.whatsapp ? row("wa", "WhatsApp", "+" + digits(C.whatsapp), waLink(C.whatsapp), true) : null,
+    compact ? null : C.email ? row("mail", ar ? "البريد" : "Email", C.email, `mailto:${C.email}`) : null,
     C.website ? row("web", ar ? "الموقع" : "Website", C.website.replace(/^https?:\/\//, ""), /^https?:/.test(C.website) ? C.website : "https://" + C.website, true) : null,
-    C.linkedin ? row("li", "LinkedIn", C.linkedin.replace(/^https?:\/\/(www\.|[a-z]{2}\.)?linkedin\.com\/in\//, "").replace(/\/$/, ""), C.linkedin, true) : null,
-    C.address ? row("pin", ar ? "العنوان" : "Address", C.address, "https://maps.google.com/?q=" + encodeURIComponent(C.address), true) : null);
+    compact ? null : C.linkedin ? row("li", "LinkedIn", C.linkedin.replace(/^https?:\/\/(www\.|[a-z]{2}\.)?linkedin\.com\/in\//, "").replace(/\/$/, ""), C.linkedin, true) : null,
+    C.address ? row("pin", ar ? "العنوان" : "Address", C.address, "https://maps.google.com/?q=" + encodeURIComponent(C.address), true) : null,
+    links.map(linkRow));
+  const hasExtra = !!(C.website || C.address || links.length);
+  const coverStyle = C.cover_path ? { backgroundImage: `url("${photoUrl(C.cover_path, C._v)}")`, backgroundSize: "cover", backgroundPosition: "center" } : null;
   let cardEl;
   if (L === "classic") cardEl = h("section", { class: "card classic" },
-    h("div", { class: "cover" }, C.kind !== "personal" && (C.org_logo || C.org_name) ? h("div", { class: "lg" }, C.org_logo ? h("img", { src: photoUrl(C.org_logo), alt: C.org_name }) : h("span", {}, C.org_name)) : null),
-    avatar(), h("div", { class: "h2" }, nm, titleLine ? h("div", { class: "sub" }, titleLine) : null, statusEl),
+    h("div", { class: "cover", style: coverStyle }, logoChip()),
+    avatar(), h("div", { class: "h2" }, nm, titleLine ? h("div", { class: "sub" }, titleLine) : null, hl, statusEl),
+    saveBtn("savefull"), rows());
+  else if (L === "banner") cardEl = h("section", { class: "card banner" },
+    h("div", { class: "bn", style: coverStyle }, logoChip()),
+    avatar(), h("div", { class: "bh" }, nm, titleLine ? h("div", { class: "sub" }, titleLine) : null, hl, statusEl),
+    saveBtn("savefull"), rows());
+  else if (L === "centered" || L === "center") cardEl = h("section", { class: "card centered" },
+    logoChip(), avatar(), h("div", { class: "bh" }, nm, titleLine ? h("div", { class: "sub" }, titleLine) : null, hl, statusEl),
     saveBtn("savefull"), rows());
   else if (L === "minimal") cardEl = h("section", { class: "card minimal" },
-    h("div", { class: "mh" }, avatar(), h("div", { style: { minWidth: 0 } }, nm, titleLine ? h("div", { class: "sub" }, titleLine) : null)),
+    h("div", { class: "mh" }, avatar(), h("div", { style: { minWidth: 0 } }, nm, titleLine ? h("div", { class: "sub" }, titleLine) : null, hl)),
     statusEl ? h("div", { style: { marginTop: "12px" } }, statusEl) : null, h("div", { class: "bar" }), rows(), h("div", { style: { marginTop: "8px" } }, saveBtn("savefull")));
   else if (L === "framed" && C.photo_path && !/\/studio-/.test(C.photo_path)) cardEl = h("section", { class: "card plain" },
     h("div", { class: "head2" }, nm, statusEl),
     h("div", { class: "photo" }, photo),
-    h("div", { class: "meta" }, h("div", { class: "t" }, h("b", {}, (ar && C.title_ar) || C.title), h("span", {}, subtitle)), saveBtn()));
+    h("div", { class: "meta" }, h("div", { class: "t" }, h("b", {}, roleTxt), h("span", {}, subtitle)), saveBtn()));
   else cardEl = h("section", { class: "card" },
     h("div", { class: "photo" }, photo, h("div", { class: "head" }, nm, statusEl)),
-    h("div", { class: "meta" }, h("div", { class: "t" }, h("b", {}, (ar && C.title_ar) || C.title), h("span", {}, subtitle)), saveBtn()));
+    h("div", { class: "meta" }, h("div", { class: "t" }, h("b", {}, roleTxt), h("span", {}, subtitle)), saveBtn()));
+  const photoLayout = !["classic", "minimal", "banner", "center", "centered"].includes(L);
   const root = $("#root"); root.className = ""; root.replaceChildren(
     h("div", { class: "wrap" },
-      h("div", { class: "top topbar" }, L === "classic" || C.kind === "personal" ? h("span") : logo, langBtn),
+      h("div", { class: "top topbar" }, ["classic", "banner", "center", "centered"].includes(L) || C.kind === "personal" ? h("span") : logo, langBtn),
       cardEl,
       h("div", { class: "rest" },
         h("div", { class: "row" },
@@ -225,6 +266,7 @@ function render() {
           circle ? null : C.email ? icon("mail", `mailto:${C.email}`, "var(--panel)", "Email") : null,
           circle ? null : C.linkedin ? icon("li", C.linkedin, "var(--panel)", "LinkedIn", true) : null),
         swapSheet,
+        photoLayout && (hl || hasExtra) ? h("section", { class: "card extra" }, hl ? h("div", { class: "hl", style: { padding: "6px 8px 4px", marginTop: 0 } }, C.headline) : null, hasExtra ? rows(true) : null) : null,
         walletOk ? h("a", { class: "wallet", href: `${FN("wallet-pass")}?slug=${encodeURIComponent(C.slug)}&site=${encodeURIComponent(here)}`, html: icons.apple + `<span>${t.wallet}</span>` }) : null,
         C.guide_url && /^https:\/\//.test(C.guide_url) ? h("a", { class: "guide", href: C.guide_url, target: "_blank", rel: "noopener" }, h("span", {}, C.guide_label || "Download"), h("span", {}, t.get)) : null,
         (ar && C.bio_ar) || C.bio ? h("p", { class: "muted small", style: { padding: "0 6px" } }, (ar && C.bio_ar) || C.bio) : null,
@@ -292,10 +334,18 @@ function buildQR(t) {
 }
 function openQR() { $("#qrbox").innerHTML = qrSvg(here); $("#ov").classList.add("on"); sb.rpc("log_card_event", { p_slug: C.slug, p_kind: "qr" }).then(() => {}, () => {}); }
 
+if (PREVIEW) document.documentElement.classList.add("pv");
+if (PREVIEW) window.addEventListener("message", (e) => {
+  if (e.origin !== location.origin || e.data?.type !== "wasla-draft") return;
+  C = { ...(C || {}), ...e.data.card }; if (e.data.bust) C._v = e.data.bust; render();
+});
 (async () => {
-  const { data, error } = await sb.rpc("public_card", { p_slug: slug });
-  if (error || !data) { $("#root").replaceChildren(h("div", {}, h("h2", {}, T[lang].notFound), h("p", { class: "muted", style: { marginTop: "8px" } }, h("a", { href: "./" }, "wasla")))); return; }
-  C = data; C._v = Date.now() - (Date.now() % 600000);
+  if (PREVIEW) window.parent.postMessage({ type: "wasla-ready" }, location.origin);
+  let data = null, error = null;
+  for (let i = 0; i < 3; i++) { ({ data, error } = await sb.rpc("public_card", { p_slug: slug })); if (!error) break; await new Promise((r) => setTimeout(r, 1200 * (i + 1))); }
+  if (error) { $("#root").replaceChildren(h("div", { style: { display: "grid", gap: "12px", justifyItems: "center" } }, h("h2", {}, lang === "ar" ? "تعذّر تحميل البطاقة" : "Couldn't load this card"), h("p", { class: "muted" }, lang === "ar" ? "تحقق من الاتصال بالإنترنت وحاول مجدداً." : "Check your internet connection and try again."), h("button", { class: "btn dark", type: "button", onclick: () => location.reload() }, lang === "ar" ? "حاول مجدداً" : "Try again"))); return; }
+  if (!data) { $("#root").replaceChildren(h("div", {}, h("h2", {}, T[lang].notFound), h("p", { class: "muted", style: { marginTop: "8px" } }, h("a", { href: "./" }, "wasla")))); return; }
+  C = { ...data, ...(C || {}) }; C._v = C._v || Date.now() - (Date.now() % 600000);
   try { walletOk = (await fetch(`${FN("wallet-pass")}?check=1`)).status === 204; } catch (e) {}
   render(); if (location.hash === "#qr") openQR();
   try { if (!new URLSearchParams(location.search).has("preview") && !sessionStorage.getItem("v:" + slug)) { sessionStorage.setItem("v:" + slug, 1); sb.rpc("log_card_event", { p_slug: slug, p_kind: "view" }).then(() => {}, () => {}); } } catch (e) {}

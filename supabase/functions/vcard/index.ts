@@ -20,7 +20,7 @@ Deno.serve(async (req) => {
   const { data: c } = await db.rpc("public_card", { p_slug: slug });
   if (!c) return new Response("Not found", { status: 404, headers: cors });
   const L = ["BEGIN:VCARD", "VERSION:3.0", `N:${esc(c.last_name)};${esc(c.first_name)};;;`, `FN:${esc(`${c.first_name} ${c.last_name}`.trim())}`];
-  if (c.company) L.push(`ORG:${esc(c.company)}`);
+  if (c.company || c.department) L.push(`ORG:${esc(c.company || "")}${c.department ? ";" + esc(c.department) : ""}`);
   if (c.title) L.push(`TITLE:${esc(c.title)}`);
   if (c.phone) L.push(`TEL;TYPE=CELL,VOICE:${c.phone.replace(/[^\d+]/g, "")}`);
   if (c.whatsapp && c.whatsapp.replace(/\D/g, "") !== c.phone.replace(/\D/g, "")) L.push(`TEL;TYPE=WORK,VOICE:+${c.whatsapp.replace(/\D/g, "")}`);
@@ -29,9 +29,23 @@ Deno.serve(async (req) => {
   if (c.linkedin) { L.push(`item2.URL:${c.linkedin}`); L.push("item2.X-ABLabel:LinkedIn"); L.push(`X-SOCIALPROFILE;TYPE=linkedin:${c.linkedin}`); }
   const site = new URL(req.url).searchParams.get("site");
   if (site) { L.push(`item3.URL:${site}`); L.push("item3.X-ABLabel:Digital card"); }
+  // Social, messaging and business links from the card builder.
+  const PAT: Record<string, string> = { x: "https://x.com/{u}", instagram: "https://instagram.com/{u}", threads: "https://www.threads.net/@{u}", facebook: "https://facebook.com/{u}",
+    youtube: "https://youtube.com/@{u}", snapchat: "https://snapchat.com/add/{u}", tiktok: "https://www.tiktok.com/@{u}", twitch: "https://twitch.tv/{u}", pinterest: "https://pinterest.com/{u}",
+    telegram: "https://t.me/{u}", github: "https://github.com/{u}", calendly: "https://calendly.com/{u}", behance: "https://www.behance.net/{u}", dribbble: "https://dribbble.com/{u}", medium: "https://medium.com/@{u}" };
+  const NAME: Record<string, string> = { x: "X", link: "Link", calendar: "Calendar", wechat: "WeChat", signal: "Signal", discord: "Discord" };
+  let n = 4;
+  for (const it of (Array.isArray(c.links) ? c.links : []).slice(0, 30)) {
+    const t = String(it?.t || "").toLowerCase().replace(/[^a-z]/g, "").slice(0, 20), v = String(it?.v || "").trim(); if (!v || /[\r\n]/.test(v)) continue;
+    const label = esc(String(it?.l || NAME[t] || t.charAt(0).toUpperCase() + t.slice(1)).slice(0, 40));
+    let url = /^https?:\/\//i.test(v) ? v : PAT[t] ? PAT[t].replace("{u}", encodeURIComponent(v.replace(/^@/, ""))) : t === "link" || t === "calendar" ? "https://" + v : "";
+    if (t === "signal" && !url && /^[+\d][\d\s()-]{5,}$/.test(v)) url = "https://signal.me/#p/+" + v.replace(/\D/g, "");
+    if (url) { L.push(`item${n}.URL:${url}`); L.push(`item${n}.X-ABLabel:${label}`); if (PAT[t]) L.push(`X-SOCIALPROFILE;TYPE=${t}:${url}`); n++; }
+    else L.push(`X-SOCIALPROFILE;TYPE=${t}:${esc(v)}`);
+  }
   if (c.address) L.push(`ADR;TYPE=WORK:;;${esc(c.address)};;;;`);
   const met = c.event?.name ? `Met at ${c.event.name}` : "Shared with Wasla";
-  L.push(`NOTE:${esc([met, c.bio].filter(Boolean).join(". "))}`);
+  L.push(`NOTE:${esc([met, c.headline, c.bio].filter(Boolean).join(". "))}`);
   if (c.photo_path) {
     try {
       const r = await fetch(publicPhotoUrl(c.photo_path.replace(/\.(\w+)$/, ".vcf.jpg")));

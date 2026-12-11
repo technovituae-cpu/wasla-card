@@ -96,4 +96,37 @@ do $$ begin perform submit_inquiry('{"name":"x"}'::jsonb); raise exception 'shou
 do $$ begin perform count(*) from inquiries; raise exception 'should fail'; exception when insufficient_privilege then null; end $$;
 \echo PASS anon cannot read inquiries
 reset role;
+-- card builder (0007)
+set role authenticated; select t_as('22222222-2222-2222-2222-222222222222');
+update cards set department='Sales', headline='Helping teams sell', links='[{"t":"instagram","v":"sara"},{"t":"telegram","v":"sarak"}]'::jsonb, layout='banner',
+  logo_path=(select org_id::text from cards where slug='sara-k')||'/x/logo.png', cover_path=(select org_id::text from cards where slug='sara-k')||'/x/cover.jpg' where slug='sara-k';
+select (public_card('sara-k')->'links'->1->>'t')='telegram' and (public_card('sara-k')->>'department')='Sales' and (public_card('sara-k')->>'layout')='banner' and (public_card('sara-k')->>'logo_path') like '%logo.png' as cb \gset
+\if :cb \echo PASS builder fields saved and public \else \echo FAIL builder fields \endif
+do $$ begin update cards set links='{"t":"x"}'::jsonb where slug='sara-k'; raise exception 'should fail'; exception when check_violation then null; end $$;
+\echo PASS links must be a list
+do $$ begin update cards set cover_path='someone-else/cover.jpg' where slug='sara-k'; raise exception 'should fail'; exception when check_violation then null; end $$;
+\echo PASS images must be in own folder
+select (create_card((select org_id from cards where slug='sara-k'),'sara-copy','business','Copy',(select id from cards where slug='sara-k'))->>'slug')='sara-copy' as cp \gset
+select jsonb_array_length((select links from cards where slug='sara-copy'))=2 and (select department from cards where slug='sara-copy')='Sales' as cp2 \gset
+\if :cp2 \echo PASS new card copies links \else \echo FAIL copy links \endif
+reset role;
+-- signature & webhook (0008)
+set role authenticated; select t_as('22222222-2222-2222-2222-222222222222');
+update cards set signature='{"layout":"simple","show":{"photo":false}}'::jsonb where slug='sara-k';
+select (select signature->>'layout' from cards where slug='sara-k')='simple' as sg \gset
+\if :sg \echo PASS signature saved \else \echo FAIL signature \endif
+update org_settings set webhook_url='https://evil.example/x' where org_id=(select org_id from cards where slug='sara-k');
+select (select webhook_url from org_settings limit 1) = '' as nw \gset
+\if :nw \echo PASS member cannot set webhook \else \echo FAIL member set webhook \endif
+select t_as('11111111-1111-1111-1111-111111111111');
+update org_settings set webhook_url='https://hooks.zapier.com/hooks/catch/1/abc' where org_id=(select org_id from cards where slug='sara-k');
+do $$ begin update org_settings set webhook_url='http://insecure.example' where org_id=(select org_id from cards where slug='sara-k'); raise exception 'should fail'; exception when check_violation then null; end $$;
+\echo PASS webhook must be https
+do $$ begin perform test_webhook((select org_id from cards where slug='sara-k')); raise exception 'should fail'; exception when others then if sqlerrm <> 'webhook_unavailable' then raise; end if; end $$;
+\echo PASS test_webhook reports when pg_net is missing
+reset role;
+set role anon;
+select (submit_swap('sara-k','{"name":"Hana Ali","phone":"+971501111111","consent":true}'::jsonb)->>'ok') is not null as sw \gset
+\if :sw \echo PASS swap still saves with webhook set \else \echo FAIL swap with webhook \endif
+reset role;
 \echo DONE

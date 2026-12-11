@@ -1,5 +1,6 @@
 // Shared helpers for the Wasla web app and public card.
-import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm";
+// Bundled locally (supabase-js 2.120.0) so cards load even where the jsDelivr CDN is slow or blocked.
+import { createClient } from "./supabase.js?v=2.120.0";
 import { SUPABASE_URL, SUPABASE_ANON_KEY } from "./config.js?v=16";
 
 // replaceChildren(null) would print "null"; skip empty slots instead.
@@ -46,7 +47,7 @@ export const waLink = (num, text = "") => `https://wa.me/${digits(num)}${text ? 
 export function qrSvg(text, color = "#1f2421") {
   const q = window.qrcode(0, "M"); q.addData(text); q.make(); const n = q.getModuleCount(); let p = "";
   for (let r = 0; r < n; r++) for (let c = 0; c < n; c++) if (q.isDark(r, c)) p += `M${c} ${r}h1v1h-1z`;
-  return `<svg viewBox="-1 -1 ${n + 2} ${n + 2}" shape-rendering="crispEdges" role="img" aria-label="QR code"><path d="${p}" fill="${color}"/></svg>`;
+  return `<svg viewBox="-4 -4 ${n + 8} ${n + 8}" shape-rendering="crispEdges" role="img" aria-label="QR code"><path d="${p}" fill="${color}"/></svg>`;
 }
 export function qrPng(text) {
   const q = window.qrcode(0, "M"); q.addData(text); q.make(); const n = q.getModuleCount(), s = 24, m = 4, px = (n + m * 2) * s;
