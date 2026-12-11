@@ -177,33 +177,129 @@ footer{padding:40px 0 60px;color:var(--muted);font-size:13px}
  .stage{height:400px}.tc{width:250px}.tc.c2{top:36%}.chipf{display:none}.qr{width:56px;height:56px}
  .bento{grid-template-columns:1fr;grid-template-areas:"a" "b" "c" "d" "e" "f" "g" "h"}.t-g,.t-h{flex-direction:column;align-items:stretch}.bub{width:100%}.minis i{width:84px}
  .mailf{flex-wrap:wrap}.mailf .ast{display:none}.mailf .btn{width:100%}}
+
+/* ---------- monochrome concept (MachinaFusion-style) ---------- */
+:root{--holo:linear-gradient(115deg,#1b1c20 0%,#4a4d55 22%,#c9ccd3 42%,#f6f7f9 50%,#c9ccd3 58%,#4a4d55 78%,#1b1c20 100%);
+--orb:radial-gradient(circle at 34% 28%,#fff 0,#f4f5f7 22%,#dcdfe4 50%,#b4b8c0 78%,#959aa4 100%);--bg:#eceef1}
+html,body{background:var(--bg)}
+.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.eyebrow i,.kicker:before,.trust span:before,.sec:before{color:#16171b!important}
+.nav2{position:sticky;top:0;z-index:40;padding:14px 0;background:linear-gradient(var(--bg) 60%,rgba(236,238,241,0))}
+.nav2 .bar{display:flex;align-items:center;gap:12px}
+.nav2 .brand{margin-inline-end:6px}
+.menupill{display:inline-flex;align-items:center;gap:10px;height:40px;padding:0 16px 0 5px;border-radius:999px;background:#16171b;color:#fff;font-size:13.5px}
+.menupill i{width:30px;height:30px;border-radius:50%;background:#fff;position:relative;transition:transform .35s}
+.menupill i:after{content:"+";position:absolute;inset:0;display:grid;place-items:center;color:#16171b;font-style:normal;font-size:17px;line-height:1}
+body.menu-open .menupill i{transform:rotate(45deg)}
+.linkpill{display:flex;gap:2px;background:#e1e3e7;border-radius:999px;padding:4px}
+.linkpill a{padding:7px 13px;border-radius:999px;font-size:13.5px;color:#3d4148}.linkpill a:hover{background:#fff;color:#16171b}
+.nav2 .acts{margin-inline-start:auto}
+.ctapill{display:inline-flex;align-items:center;gap:10px;height:40px;padding:0 18px 0 5px;border-radius:999px;background:#e1e3e7;font-size:13.5px;font-weight:500}
+.ctapill .dot{width:30px;height:30px;border-radius:50%;background:#16171b;display:grid;place-items:center}
+.ctapill:hover{background:#d6d9de}
+.hero3{position:relative;overflow:hidden;padding:10px 0 26px;min-height:calc(100vh - 70px);display:flex;flex-direction:column}
+.mq{overflow:hidden;white-space:nowrap;-webkit-mask-image:linear-gradient(90deg,rgba(0,0,0,.14) 0%,rgba(0,0,0,.16) 32%,#000 62%);mask-image:linear-gradient(90deg,rgba(0,0,0,.14) 0%,rgba(0,0,0,.16) 32%,#000 62%);margin:10px 0 18px;position:relative;z-index:1}
+html[dir=rtl] .mq{-webkit-mask-image:linear-gradient(270deg,rgba(0,0,0,.14) 0%,rgba(0,0,0,.16) 32%,#000 62%);mask-image:linear-gradient(270deg,rgba(0,0,0,.14) 0%,rgba(0,0,0,.16) 32%,#000 62%)}
+.mqt{display:inline-flex;animation:mq 38s linear infinite;font-size:clamp(64px,11vw,170px);font-weight:400;letter-spacing:-.055em;line-height:1.02;color:#16171b}
+html[lang=ar] .mqt{letter-spacing:0;font-weight:500}
+html[dir=rtl] .mqt{animation-name:mqr}
+@keyframes mq{to{transform:translateX(-50%)}}@keyframes mqr{to{transform:translateX(50%)}}
+.h3grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:30px;align-items:center;flex:1;position:relative;z-index:1}
+.h3l{display:grid;gap:22px;align-content:center}
+.lead.rv{font-size:clamp(18px,1.6vw,22px);line-height:1.5;color:#16171b;max-width:560px}
+.lead.rv .w{color:#c4c7ce;transition:color .5s}.lead.rv .w.on{color:#16171b}
+.chips3{display:flex;gap:8px;flex-wrap:wrap}.chips3 span{height:38px;display:inline-flex;align-items:center;padding:0 16px;border-radius:999px;border:1px solid #c9ccd3;font-size:13.5px}
+.chips3 span.on{background:#dcdfe4;border-color:#dcdfe4}
+.h3foot{display:flex!important;justify-content:space-between;align-items:center;gap:16px;margin-top:18px;position:relative;z-index:1;width:100%}
+.ul-link{font-size:15px;text-decoration:underline;text-underline-offset:5px;text-decoration-thickness:1px}
+.blob{position:absolute;border-radius:50%;background:var(--orb);filter:blur(.5px);box-shadow:inset -30px -40px 80px rgba(80,86,98,.25),0 40px 90px rgba(80,86,98,.18);pointer-events:none}
+.blob.b1{width:min(48vw,620px);aspect-ratio:1.15;right:-8vw;top:14%;border-radius:46% 54% 50% 50%/55% 45% 55% 45%;animation:morph 16s ease-in-out infinite;opacity:.95}
+.blob.b2{width:180px;aspect-ratio:1;left:-60px;bottom:6%;opacity:.8;animation:morph 12s ease-in-out infinite reverse}
+@keyframes morph{50%{border-radius:58% 42% 40% 60%/45% 60% 40% 55%;transform:translateY(-18px) rotate(8deg)}}
+.hero3 .stage{height:540px}.hero3 .tc.c1{box-shadow:0 40px 80px rgba(40,44,54,.3)}
+.stats3{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:30px;align-items:center;padding:60px 0 40px}
+.srows{display:grid}
+.srow{border-bottom:1px solid #d6d9de;background:none!important;border-radius:0!important;padding:0!important}.srow summary:after{content:none!important}.srow:first-child{border-top:1px solid #d6d9de}
+.srow summary{list-style:none;cursor:pointer;display:grid;grid-template-columns:auto auto 1fr;grid-template-areas:"n p ." "l l l";align-items:center;column-gap:18px;padding:22px 0 18px}
+.srow summary::-webkit-details-marker{display:none}
+.srow b{grid-area:n;font-size:clamp(46px,6vw,84px);font-weight:400;letter-spacing:-.05em;line-height:1}
+html[lang=ar] .srow b{letter-spacing:0}
+.srow .pl{grid-area:p;width:32px;height:32px;border-radius:50%;background:#e1e3e7;display:grid;place-items:center;font-size:18px;transition:transform .3s,background .3s}
+.srow[open] .pl{transform:rotate(45deg);background:#16171b;color:#fff}
+.srow small{grid-area:l;color:var(--muted);font-size:13.5px;margin-top:8px}
+.srow p{color:#3d4148;max-width:560px;padding:0 0 22px}
+.toggle3{position:relative;height:420px;display:grid;align-content:center;justify-items:end;gap:26px}
+.tg{width:min(320px,90%);height:120px;border-radius:999px;background:linear-gradient(180deg,#fdfdfe,#e4e6ea);box-shadow:inset 0 2px 6px rgba(255,255,255,.9),inset 0 -8px 18px rgba(120,126,138,.18),0 24px 50px rgba(80,86,98,.16);position:relative;z-index:1}
+.tg i{position:absolute;top:12px;right:12px;width:96px;height:96px;border-radius:50%;background:var(--orb);box-shadow:0 10px 24px rgba(60,66,78,.25);animation:tgl 6s ease-in-out infinite}
+.tg.off{width:min(240px,70%);height:90px;margin-inline-end:60px}.tg.off i{width:70px;height:70px;top:10px;animation-delay:-3s}
+@keyframes tgl{0%,40%{right:12px}50%,90%{right:calc(100% - 108px)}100%{right:12px}}
+.tg.off i{animation-name:tgl2}@keyframes tgl2{0%,40%{right:10px}50%,90%{right:calc(100% - 80px)}100%{right:10px}}
+.blob.b3{width:260px;aspect-ratio:1;right:10%;top:0;opacity:.7}
+.warp{position:relative;height:min(88vh,760px);margin:30px 18px;border-radius:34px;overflow:hidden;background:#06080e;color:#fff;display:grid;place-items:center}
+.warp canvas{position:absolute;inset:0;width:100%;height:100%}
+.wtxt{position:relative;font-size:clamp(22px,3.2vw,40px);letter-spacing:.32em;font-weight:500;text-align:center;text-shadow:0 0 30px rgba(0,0,0,.8)}
+html[lang=ar] .wtxt{letter-spacing:0}
+.wp{position:absolute;right:clamp(20px,5vw,70px);bottom:clamp(20px,6vh,60px);max-width:380px;font-size:15px;line-height:1.5;text-shadow:0 1px 14px rgba(0,0,0,.9)}
+html[dir=rtl] .wp{right:auto;left:clamp(20px,5vw,70px)}
+.t-a{background:#16171b}.t-a:after{opacity:.5}.t-f{background:linear-gradient(160deg,#f4f5f7,#d9dce1)}.t-f p{color:var(--muted)}
+.giant{background:linear-gradient(90deg,#c9ccd3,#16171b 60%);-webkit-background-clip:text;background-clip:text;animation:none}
+.plan .ptop{background:#f3f4f6}.plan.free .ptop{background:#e7e9ec}
+@media(max-width:980px){.linkpill{display:none;position:absolute;top:62px;left:16px;right:16px;flex-direction:column;background:#fff;border-radius:22px;padding:8px;box-shadow:0 20px 40px rgba(22,23,27,.12)}
+  body.menu-open .linkpill{display:flex}.linkpill a{padding:12px 14px;font-size:15px}
+  .h3grid,.stats3{grid-template-columns:minmax(0,1fr)}.hero3{min-height:0}.hero3 .stage{height:440px}.toggle3{height:260px;justify-items:center}.blob.b1{width:80vw;top:auto;bottom:10%;opacity:.6}}
+@media(min-width:981px){.menupill{display:none}}
+@media(max-width:620px){.ctapill span:last-child{display:none}.ctapill{padding:0 5px}.hero3 .stage{height:380px}.wp{left:20px;right:20px;max-width:none}.h3foot .small{display:none}}
+@media (prefers-reduced-motion:reduce){.mqt,.blob,.tg i{animation:none!important}}
 </style>
 </head>
 <body>
-<header><div class="wrap"><div class="bar">
+<header class="nav2"><div class="wrap"><div class="bar">
   <a class="brand" href="#top"><img src="assets/mark.svg?v=2" alt="">wasla</a>
-  <nav class="links"><a href="#how" data-t="nav_how">How it works</a><a href="#features" data-t="nav_feat">Features</a><a href="#teams" data-t="nav_teams">For teams</a><a href="#pricing" data-t="nav_price">Pricing</a><a href="#faq" data-t="nav_faq">FAQ</a></nav>
-  <div class="acts"><button class="lang" id="lang" type="button">العربية</button><a class="btn sm soft hide-s" href="app.html" data-t="signin">Sign in</a><a class="btn sm dark" href="#pricing" data-t="get">Get Wasla</a></div>
+  <button class="menupill" id="menuBtn" type="button" aria-expanded="false" aria-controls="menuLinks"><i></i><span data-t="menu">Menu</span></button>
+  <nav class="links linkpill" id="menuLinks"><a href="#how" data-t="nav_how">How it works</a><a href="#features" data-t="nav_feat">Features</a><a href="#teams" data-t="nav_teams">For teams</a><a href="#pricing" data-t="nav_price">Pricing</a><a href="#faq" data-t="nav_faq">FAQ</a></nav>
+  <div class="acts"><button class="lang" id="lang" type="button">العربية</button><a class="btn sm soft hide-s" href="app.html" data-t="signin">Sign in</a><a class="ctapill" href="#pricing"><span class="dot"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="#fff" stroke-width="2"><path d="M12 3 21 12 12 21 3 12z"/><circle cx="12" cy="12" r="2.2" fill="#fff" stroke="none"/></svg></span><span data-t="get">Get Wasla</span></a></div>
 </div></div></header>
 
 <main id="top">
-<div class="wrap">
-  <section class="hero" style="padding-top:20px">
-    <div class="reveal">
+<section class="hero3">
+  <h1 class="sr-only"><span data-t="h1a">Your card,</span> <span data-t="h1b">shared in a tap.</span></h1>
+  <div class="blob b1" aria-hidden="true"></div><div class="blob b2" aria-hidden="true"></div>
+  <div class="mq" aria-hidden="true"><div class="mqt" id="mqt"></div></div>
+  <div class="wrap h3grid">
+    <div class="h3l">
       <span class="eyebrow"><i>✳</i><span data-t="eyebrow">Ready for GITEX Global 2026</span></span>
-      <h1><span class="l" data-t="h1a">Your card,</span><span class="b" data-t="h1b">shared in a tap.</span></h1>
-      <p class="lead" data-t="lead">Wasla gives you and your team a beautiful digital business card. The people you meet save you with one tap — no app needed. You capture their details, send the thank-you on WhatsApp, and every lead lands in one place.</p>
-      <div class="cta"><a class="btn dark" href="app.html#signup" data-t="cta_free">Create my free card</a><a class="btn soft" id="demoLink" href="#" target="_blank" rel="noopener" data-t="cta_demo">Open a live card ↗</a></div>
-      <div class="trust"><span data-t="t1">No app to download</span><span data-t="t2">English &amp; Arabic</span><span data-t="t3">Works on every phone</span></div>
+      <p class="lead rv" id="leadRv" data-t="lead">Wasla gives you and your team a beautiful digital business card. The people you meet save you with one tap — no app needed. You capture their details, send the thank-you on WhatsApp, and every lead lands in one place.</p>
+      <div class="chips3"><span data-t="t1">No app to download</span><span class="on" data-t="t2">English &amp; Arabic</span><span data-t="t3">Works on every phone</span></div>
+      <div class="cta"><a class="btn dark" href="app.html#signup" data-t="cta_free">Create my free card</a><a class="btn soft" href="#how" data-t="nav_how">How it works</a></div>
     </div>
-    <div class="stage reveal" aria-hidden="true">
-      <div class="chipf glass"><b>+38</b><span data-t="chip1">contacts on day one</span></div>
+    <div class="stage" aria-hidden="true">
       <div class="tc c1"><div class="wm">wasla</div><div class="chip"></div><div class="tapline">))) TAP · SCAN · SAVE</div></div>
       <div class="tc c2"><div><div class="av">SK</div><div class="nm">Sara Khalid</div><div class="tt" data-t="m_title">Head of Partnerships · Your Company</div></div><div class="qr"><i></i><i></i><i></i><i class="o"></i><i></i><i></i><i></i><i></i><i class="o"></i><i></i><i class="o"></i><i class="o"></i><i class="o"></i><i></i><i></i><i class="o"></i><i></i><i></i><i></i><i class="o"></i><i></i><i></i><i class="o"></i><i></i><i class="o"></i><i></i><i class="o"></i><i></i><i></i><i class="o"></i><i class="o"></i><i class="o"></i><i></i><i></i><i class="o"></i><i></i><i class="o"></i><i></i><i></i><i></i><i></i><i class="o"></i><i></i><i></i><i></i><i class="o"></i><i></i><i></i><i></i></div><div class="sv" data-t="m_save">+ Save contact</div></div>
       <div class="toastx glass"><i>✓</i><span data-t="m_toast">Saved to contacts with photo</span></div>
     </div>
-  </section>
+  </div>
+  <div class="wrap h3foot"><span class="small muted">© Wasla · Made in Dubai</span><img src="assets/mark.svg?v=2" alt="" width="26" height="26"><a class="ul-link" id="demoLink" href="#" target="_blank" rel="noopener" data-t="cta_demo">Open a live card ↗</a></div>
+</section>
 
+<div class="wrap">
+  <section class="stats3" aria-label="Wasla in numbers">
+    <div class="srows" id="srows">
+      <details class="srow" open><summary><b data-t="q1n">1 tap</b><span class="pl">+</span><small data-t="q1l">to save your contact, photo included</small></summary><p data-t="q1p">Visitors tap “Save contact” and your name, number, email, photo and links go straight into their phone's contacts.</p></details>
+      <details class="srow"><summary><b data-t="q2n">0 apps</b><span class="pl">+</span><small data-t="q2l">for the people you meet to install</small></summary><p data-t="q2p">Your card opens in any phone's browser from a QR code, NFC tap, WhatsApp or a link in your email signature.</p></details>
+      <details class="srow"><summary><b data-t="q3n">60 sec</b><span class="pl">+</span><small data-t="q3l">from handshake to WhatsApp follow-up</small></summary><p data-t="q3p">Scan their paper card or let them send their details, then send a ready-made thank-you in one tap.</p></details>
+      <details class="srow"><summary><b data-t="q4n">2 languages</b><span class="pl">+</span><small data-t="q4l">English and Arabic on every card</small></summary><p data-t="q4p">Visitors switch language on your card, and the paper card scanner reads both.</p></details>
+    </div>
+    <div class="toggle3" aria-hidden="true"><div class="tg"><i></i></div><div class="tg off"><i></i></div><div class="blob b3"></div></div>
+  </section>
+</div>
+
+<section class="warp" aria-label="Next-gen networking">
+  <canvas id="warpCv" aria-hidden="true"></canvas>
+  <div class="wtxt" data-t="w_h">NEXT-GEN NETWORKING</div>
+  <p class="wp" data-t="w_p">At Wasla, we believe a handshake shouldn't end at the handshake — every card you share turns into a contact you can follow up.</p>
+</section>
+
+<div class="wrap">
   <div class="band reveal"><h2><span class="l" data-t="band_a">Start</span><span class="b" data-t="band_b">your card</span></h2><div class="pill"></div></div>
   <div class="band2 reveal"><div class="pill alt"></div>
     <form class="mailf" id="startForm"><input type="email" name="email" required autocomplete="email" placeholder="you@company.com" data-tp="band_ph"><span class="ast">✳</span><button class="btn dark" type="submit" data-t="band_btn">Create free</button></form>
@@ -340,10 +436,16 @@ const T = {
     per_m: "per month", per_y: "per month, billed yearly", per_seat_m: "per person / month", per_seat_y: "per person / month, billed yearly", forever: "forever", free_price: "Free",
     start: "Start free", choose: "Choose", popular: "Most popular", sum_plan: "Plan", sum_nfc: "NFC cards", sum_tot: "Estimated total", sum_y: "/ year", sum_m: "/ month", sum_once: "one-time",
     sent_h: "Thank you — order received", sent_p: "We'll contact you within one working day to confirm and set up your account.", sent_wa: "Also message us on WhatsApp",
-    band_ph: "you@company.com", wa_text: "Hi Wasla, I'd like to get Wasla for my team.", err: "Couldn't send — please try again or WhatsApp us.", cur: "AED",
+    band_ph: "you@company.com", h1c: "Followed up in one more.", wa_text: "Hi Wasla, I'd like to get Wasla for my team.", err: "Couldn't send — please try again or WhatsApp us.", cur: "AED",
   },
   ar: {
     nav_how: "كيف يعمل", nav_feat: "المزايا", nav_teams: "للفرق", nav_price: "الأسعار", nav_faq: "الأسئلة", signin: "تسجيل الدخول", get: "احصل على وصلة",
+    menu: "القائمة", h1c: "ومتابعة بلمسة أخرى.",
+    q1n: "لمسة", q1l: "لحفظ رقمك مع صورتك", q1p: "يضغط الزائر «حفظ جهة الاتصال» فيدخل اسمك ورقمك وبريدك وصورتك وروابطك مباشرة إلى هاتفه.",
+    q2n: "0 تطبيقات", q2l: "يحتاج من تقابله لتثبيتها", q2p: "تفتح بطاقتك في متصفح أي هاتف من رمز QR أو لمسة NFC أو واتساب أو رابط في توقيع بريدك.",
+    q3n: "60 ثانية", q3l: "من المصافحة إلى رسالة واتساب", q3p: "امسح بطاقته الورقية أو دعه يرسل بياناته، ثم أرسل رسالة شكر جاهزة بلمسة واحدة.",
+    q4n: "لغتان", q4l: "العربية والإنجليزية في كل بطاقة", q4p: "يغيّر الزائر اللغة على بطاقتك، وماسح البطاقات الورقية يقرأ اللغتين.",
+    w_h: "الجيل الجديد من التواصل", w_p: "في وصلة نؤمن أن المصافحة لا يجب أن تنتهي عندها — كل بطاقة تشاركها تتحول إلى جهة اتصال يمكنك متابعتها.",
     eyebrow: "جاهز لمعرض جيتكس جلوبال 2026", h1a: "بطاقتك،", h1b: "تُشارك بلمسة.",
     band_a: "ابدأ", band_b: "بطاقتك الآن", band_ph: "بريدك@شركتك.com", band_btn: "أنشئها مجاناً",
     st1n: "لمسة", st1h: "لحفظ رقمك", st1p: "الاسم والرقم والبريد والصورة تدخل هاتفه مباشرة.", st2p: "المشاهدات والحفظ وجهات الاتصال الجديدة لكل بطاقة وكل فعالية.",
@@ -419,6 +521,7 @@ function applyLang() {
   $("lang").textContent = lang === "ar" ? "English" : "العربية";
   document.querySelectorAll("[data-tp]").forEach((el) => (el.placeholder = t(el.dataset.tp)));
   $("giant").textContent = lang === "ar" ? "وصلة" : "wasla";
+  buildMarquee(); splitReveal();
   $("nfcPrice").textContent = fmt(NFC_PRICE);
   $("waSales").href = waLink(SALES_WHATSAPP, t("wa_text"));
   renderPlans(); renderSelect(); summary();
@@ -480,6 +583,50 @@ applyLang();
 // ?plan=pro#order (from the dashboard's Upgrade button) preselects that plan in the order form.
 { const want = new URLSearchParams(location.search).get("plan"); const m = { enterprise: "ent", teams: "business" }[want] || want;
   if (PLANS.some((p) => p.k === m && p.k !== "free")) { sel.value = m; seats.value = Math.max(+seats.value || 1, m === "business" ? 5 : m === "ent" ? 100 : 1); summary(); setTimeout(() => document.getElementById("order")?.scrollIntoView(), 400); } }
+
+// ---------- monochrome concept: marquee headline, word-by-word reveal, menu pill, light-streak tunnel
+function buildMarquee() {
+  const line = [t("h1a"), t("h1b"), "·", t("h1c"), "·"].join(" ");
+  const one = `<span>${esc(line)}&nbsp;</span>`;
+  $("mqt").innerHTML = one + one + one + one;
+}
+function splitReveal() {
+  const el = $("leadRv"); el.innerHTML = esc(el.textContent).split(/(\s+)/).map((w) => (/\s/.test(w) ? w : `<span class="w">${w}</span>`)).join("");
+  paintReveal();
+}
+function paintReveal() {
+  const el = $("leadRv"), ws = el.querySelectorAll(".w"); if (!ws.length) return;
+  const r = el.getBoundingClientRect(), vh = innerHeight;
+  const p = Math.max(0.35, Math.min(1, (vh * 0.95 - r.top) / (vh * 0.55)));
+  const n = Math.round(ws.length * p); ws.forEach((w, i) => w.classList.toggle("on", i < n));
+}
+addEventListener("scroll", () => requestAnimationFrame(paintReveal), { passive: true });
+buildMarquee(); splitReveal();
+{ const b = $("menuBtn"); b.addEventListener("click", () => { const o = document.body.classList.toggle("menu-open"); b.setAttribute("aria-expanded", String(o)); });
+  $("menuLinks").addEventListener("click", (e) => { if (e.target.closest("a")) { document.body.classList.remove("menu-open"); b.setAttribute("aria-expanded", "false"); } }); }
+(() => {
+  const cv = $("warpCv"), g = cv.getContext("2d"); let W, H, run = false, stars = [];
+  const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const size = () => { const d = Math.min(2, devicePixelRatio || 1); W = cv.width = cv.offsetWidth * d; H = cv.height = cv.offsetHeight * d; };
+  const mk = () => ({ a: Math.random() * Math.PI * 2, z: Math.random(), s: 0.004 + Math.random() * 0.01, c: Math.random() < 0.35 ? "120,170,255" : "255,255,255", w: Math.random() < 0.1 ? 3 : 1.2 });
+  for (let i = 0; i < 420; i++) stars.push(mk());
+  function frame() {
+    g.fillStyle = "rgba(6,8,14,0.32)"; g.fillRect(0, 0, W, H);
+    const cx = W / 2, cy = H / 2, R = Math.hypot(W, H) / 2;
+    // central beam
+    const bg = g.createLinearGradient(0, cy - 2, 0, cy + 2); g.fillStyle = "rgba(255,255,255,.05)"; g.fillRect(0, cy - 1, W, 2);
+    for (const p of stars) {
+      const r0 = Math.pow(p.z, 2.2) * R, r1 = Math.pow(Math.min(1, p.z + p.s * 6), 2.2) * R;
+      const x0 = cx + Math.cos(p.a) * r0 * 1.6, y0 = cy + Math.sin(p.a) * r0 * 0.7, x1 = cx + Math.cos(p.a) * r1 * 1.6, y1 = cy + Math.sin(p.a) * r1 * 0.7;
+      g.strokeStyle = `rgba(${p.c},${0.15 + p.z * 0.85})`; g.lineWidth = p.w * (0.4 + p.z * 1.6); g.beginPath(); g.moveTo(x0, y0); g.lineTo(x1, y1); g.stroke();
+      p.z += p.s; if (p.z > 1) Object.assign(p, mk(), { z: 0 });
+    }
+    if (run && !still) requestAnimationFrame(frame);
+  }
+  size(); addEventListener("resize", size);
+  g.fillStyle = "#06080e"; g.fillRect(0, 0, W, H); for (let i = 0; i < 40; i++) frame();
+  new IntersectionObserver(([e]) => { const was = run; run = e.isIntersecting; if (run && !was) frame(); }).observe(cv);
+})();
 </script>
 </body>
 </html>
