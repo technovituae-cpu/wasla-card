@@ -110,12 +110,24 @@ function authView(mode = joinCode || location.hash === "#signup" || QS.has("sign
     if (r.error) { err.hidden = false; err.textContent = r.error.message; return; }
     if (mode === "up" && !r.data.session) app().replaceChildren(h("div", { class: "auth" }, h("div", { class: "panel" }, h("h2", {}, "Check your inbox"), h("p", { class: "muted" }, `We sent a confirmation link to ${email.value}. Open it on this device to continue.`))));
   };
-  app().replaceChildren(h("div", { class: "auth" }, h("div", { class: "panel" },
-    h("div", { class: "brand", style: { padding: 0 } }, h("img", { src: "assets/mark.svg?v=2", alt: "" }), "wasla"),
-    h("h2", { style: { fontSize: "26px", fontWeight: 400 } }, joinCode ? "Join your team" : mode === "up" ? "Create your free digital card" : "Welcome back"),
-    mode === "up" && PREFILL.ref && !joinCode ? h("p", { class: "small muted" }, "Share your details with a tap, scan paper cards and follow up on WhatsApp. Free, no app needed.") : null,
-    h("div", { class: "tabs" }, h("button", { class: mode === "in" ? "on" : "", onclick: () => authView("in") }, "Sign in"), h("button", { class: mode === "up" ? "on" : "", onclick: () => authView("up") }, "New account")),
-    f)));
+  const eye = h("button", { type: "button", class: "eye", "aria-label": "Show password", onclick: () => { const show = pass.type === "password"; pass.type = show ? "text" : "password"; eye.setAttribute("aria-label", show ? "Hide password" : "Show password"); eye.classList.toggle("on", show); },
+    html: '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>' });
+  f.replaceChildren(
+    h("label", { class: "f" }, "Your email", email),
+    h("label", { class: "f" }, h("span", { class: "row", style: { justifyContent: "space-between" } }, mode === "up" ? "Create password" : "Password", mode === "in" ? h("button", { type: "button", class: "linkbtn", onclick: forgot }, "Forgot password?") : null), h("div", { class: "pw" }, pass, eye)),
+    err, btn);
+  const title = joinCode ? "Join your team" : mode === "up" ? "Create an account" : "Welcome back";
+  const sub = joinCode ? "Create your account to get your team card." : mode === "up" ? "Get your free digital business card — share it with a tap, scan paper cards and follow up on WhatsApp." : "Sign in to your cards, contacts and follow-ups.";
+  app().replaceChildren(h("div", { class: "auth2" },
+    h("aside", { class: "aaside" }, h("i", { class: "m1" }), h("i", { class: "m2" }), h("i", { class: "m3" }),
+      h("a", { class: "brand", href: "./", style: { padding: 0 } }, h("img", { src: "assets/mark.svg?v=2", alt: "" }), "wasla"),
+      h("div", { class: "acopy" }, h("span", {}, "You can easily"), h("p", {}, "Share your card in one tap and follow up every lead in seconds."))),
+    h("main", { class: "aform" }, h("div", { class: "ainner" },
+      h("span", { class: "ast", "aria-hidden": "true" }, "✳"),
+      h("h1", {}, title), h("p", { class: "muted" }, sub),
+      f,
+      h("p", { class: "aswitch small" }, mode === "up" ? "Already have an account? " : "New to Wasla? ",
+        h("button", { type: "button", class: "linkbtn", onclick: () => authView(mode === "up" ? "in" : "up") }, mode === "up" ? "Sign in" : "Create an account"))))));
 }
 function resetPassword() {
   const p = h("input", { type: "password", minlength: 8, autocomplete: "new-password" });
