@@ -17,9 +17,15 @@ do $$ begin perform create_workspace('X','abdelrahman','a','b'); raise exception
 select (select id from orgs limit 1) as org \gset
 do $$ begin update orgs set seats = 99; raise exception 'should fail'; exception when insufficient_privilege then null; end $$;
 \echo PASS client cannot change seats
+do $$ begin insert into invites(code, org_id, role) values ('inv0', (select id from orgs limit 1), 'member'); raise exception 'should fail'; exception when others then if sqlerrm <> 'upgrade_required:team' then raise; end if; end $$;
+\echo PASS free workspace cannot invite
+do $$ begin update orgs set plan = 'business'; raise exception 'should fail'; exception when insufficient_privilege then null; end $$;
+\echo PASS client cannot change plan
+reset role;
+update orgs set seats = 5, plan = 'business' where id = :'org';
+set role authenticated; select t_as('11111111-1111-1111-1111-111111111111');
 insert into invites(code, org_id, role) values ('inv1', :'org', 'member');
 reset role;
-update orgs set seats = 5 where id = :'org';
 
 -- rep accepts invite
 set role authenticated; select t_as('22222222-2222-2222-2222-222222222222');
@@ -128,5 +134,38 @@ reset role;
 set role anon;
 select (submit_swap('sara-k','{"name":"Hana Ali","phone":"+971501111111","consent":true}'::jsonb)->>'ok') is not null as sw \gset
 \if :sw \echo PASS swap still saves with webhook set \else \echo FAIL swap with webhook \endif
+reset role;
+-- free plan limits (0009)
+insert into auth.users(id,email) values ('44444444-4444-4444-4444-444444444444','free@x.ae');
+set role authenticated; select t_as('44444444-4444-4444-4444-444444444444');
+select (create_workspace('Solo','solo-one','Solo','One')->>'slug')='solo-one' as fw \gset
+\if :fw \echo PASS free workspace created \else \echo FAIL free workspace \endif
+select (select org_id from cards where slug='solo-one') as forg \gset
+do $$ begin perform create_card((select org_id from cards where slug='solo-one'),'solo-two','personal'); raise exception 'should fail'; exception when others then if sqlerrm <> 'upgrade_required:cards' then raise; end if; end $$;
+\echo PASS free: only one card
+do $$ begin update cards set accent='#ff8a3d' where slug='solo-one'; raise exception 'should fail'; exception when others then if sqlerrm <> 'upgrade_required:colour' then raise; end if; end $$;
+\echo PASS free: no brand colour
+do $$ begin update cards set layout='banner' where slug='solo-one'; raise exception 'should fail'; exception when others then if sqlerrm <> 'upgrade_required:layout' then raise; end if; end $$;
+\echo PASS free: no premium layouts
+update cards set layout='classic', theme='night', first_name='Solo2', links='[{"t":"instagram","v":"solo"}]'::jsonb where slug='solo-one';
+select (select layout from cards where slug='solo-one')='classic' as fl \gset
+\if :fl \echo PASS free: classic layout, themes and links allowed \else \echo FAIL free basics \endif
+do $$ begin update cards set logo_path=(select org_id::text from cards where slug='solo-one')||'/x/l.png' where slug='solo-one'; raise exception 'should fail'; exception when others then if sqlerrm <> 'upgrade_required:logo' then raise; end if; end $$;
+\echo PASS free: no card logo
+do $$ begin update org_settings set webhook_url='https://hooks.zapier.com/x' where org_id=(select org_id from cards where slug='solo-one'); raise exception 'should fail'; exception when others then if sqlerrm <> 'upgrade_required:integrations' then raise; end if; end $$;
+\echo PASS free: no integrations
+do $$ begin insert into events(org_id,name) values ((select org_id from cards where slug='solo-one'),'Expo'); raise exception 'should fail'; exception when others then if sqlerrm <> 'upgrade_required:events' then raise; end if; end $$;
+\echo PASS free: no events
+reset role;
+insert into leads(org_id, card_id, owner_id, source, first_name) select :'forg', (select id from cards where slug='solo-one'), '44444444-4444-4444-4444-444444444444', 'scan', 'L'||g from generate_series(1,50) g;
+set role authenticated; select t_as('44444444-4444-4444-4444-444444444444');
+do $$ begin insert into leads(org_id, card_id, owner_id, source, first_name) values ((select org_id from cards where slug='solo-one'),(select id from cards where slug='solo-one'),'44444444-4444-4444-4444-444444444444','scan','Over'); raise exception 'should fail'; exception when others then if sqlerrm <> 'upgrade_required:contacts' then raise; end if; end $$;
+\echo PASS free: 51st scanned contact refused
+reset role; set role anon; select t_as('');
+select (submit_swap('solo-one','{"name":"Late Visitor","phone":"+971500000001","consent":true}'::jsonb)->>'ok')='true' as sw2 \gset
+\if :sw2 \echo PASS free: visitor still sees success \else \echo FAIL visitor swap \endif
+reset role; set role authenticated; select t_as('44444444-4444-4444-4444-444444444444');
+select (plan_usage((select org_id from cards where slug='solo-one'))->>'missed')='1' and (plan_usage((select org_id from cards where slug='solo-one'))->>'contacts')='50' as mu \gset
+\if :mu \echo PASS free: missed contact counted, total stays 50 \else \echo FAIL missed count \endif
 reset role;
 \echo DONE
