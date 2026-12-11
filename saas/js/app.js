@@ -23,7 +23,28 @@ const STATUS = { new: ["New", "yel"], contacted: ["Contacted", "sky"], hot: ["Ho
 const INTS = ["Our services", "Partnership", "Pricing", "A demo", "Careers"];
 const fmtDate = (d) => new Date(d).toLocaleDateString(undefined, { day: "numeric", month: "short" });
 const initials = (a = "", b = "") => ((a[0] || "") + (b[0] || "")).toUpperCase() || "•";
-const errMsg = (e) => ({ slug_taken: "That link is taken — try another.", invite_invalid: "This invite link has expired or was already used.", no_seats: "This team has no free seats. Ask the owner to add one.", "not signed in": "Please sign in again." }[e?.message] || e?.message || "Something went wrong.");
+const RANK = { free: 0, premium: 1, pro: 2, business: 3, teams: 3, odoo: 3, enterprise: 4 };
+const rank = () => RANK[S.org?.plan] ?? 0;
+const PLAN_NAME = { premium: "Premium", pro: "Pro", business: "Business" };
+const NEED = { cards: ["premium", "more than one card"], colour: ["premium", "your own brand colour"], layout: ["premium", "this layout"], logo: ["premium", "your company logo"],
+  cover: ["premium", "a cover photo"], studio: ["premium", "the studio photo finish"], contacts: ["premium", "more than 50 contacts"], integrations: ["pro", "integrations (Odoo, Zapier, Make, n8n)"],
+  export: ["pro", "contact exports"], team: ["business", "team members"], events: ["business", "events"] };
+const lockIcon = '<svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>';
+const lockBadge = (need) => h("span", { class: "lockb", html: lockIcon + " " + PLAN_NAME[NEED[need][0]] });
+function upgrade(need) {
+  const [plan, what] = NEED[need] || NEED.cards; const name = PLAN_NAME[plan];
+  const perks = { premium: ["Up to 5 cards", "Your logo, brand colour and every layout", "Cover photo and studio photo finish", "Unlimited contacts", "No Wasla branding"],
+    pro: ["Everything in Premium", "Odoo CRM, Zapier, Make and n8n", "Export to Excel, Google and Outlook", "Follow-up templates and notes"],
+    business: ["Everything in Pro", "Your whole team on one dashboard", "Events with hall and stand", "Company branding on every card"] }[plan];
+  openDrawer(h("div", { class: "form upsell", style: { marginTop: "44px" } },
+    h("span", { class: "lockb big", html: lockIcon + " " + name }),
+    h("h2", {}, `Upgrade to ${name} for ${what}`),
+    h("p", { class: "muted" }, `You're on the Free plan. ${name} unlocks:`),
+    h("div", { class: "ul" }, perks.map((x) => h("div", {}, x))),
+    h("a", { class: "btn dark", href: `https://waslacard.com/?plan=${plan}#order`, target: "_blank", rel: "noopener" }, `Upgrade to ${name}`),
+    h("a", { class: "btn soft", href: "https://waslacard.com/#pricing", target: "_blank", rel: "noopener" }, "Compare plans")));
+}
+const errMsg = (e) => { const m = /^upgrade_required:(\w+)/.exec(e?.message || ""); if (m) { upgrade(m[1]); return `That needs the ${PLAN_NAME[(NEED[m[1]] || NEED.cards)[0]]} plan.`; } return ({ slug_taken: "That link is taken — try another.", invite_invalid: "This invite link has expired or was already used.", no_seats: "This team has no free seats. Ask the owner to add one.", "not signed in": "Please sign in again." }[e?.message] || e?.message || "Something went wrong."); };
 
 // In-app links ("#leads") must switch views, not follow the page's <base> to the landing page.
 document.addEventListener("click", (e) => {
@@ -162,6 +183,7 @@ $("#scrim").onclick = closeDrawer;
 
 // ---------------------------------------------------------------- home
 async function home(v) {
+  let usage = null; if (rank() < 1) { const { data } = await sb.rpc("plan_usage", { p_org: S.org.id }); usage = data; }
   const { data: st, error } = await sb.rpc("org_stats", { p_org: S.org.id, p_from: new Date(Date.now() - 30 * 864e5).toISOString() });
   if (error) return v.replaceChildren(h("p", {}, errMsg(error)));
   const { data: recent } = await sb.from("leads").select("id,first_name,last_name,company,source,status,created_at").eq("org_id", S.org.id).order("created_at", { ascending: false }).limit(6);
@@ -173,7 +195,14 @@ async function home(v) {
   const views = st.views || 0, saves = st.saves || 0, leads = st.leads || 0, followed = st.followed || 0;
   const seg = (cls, label, val, w) => h("div", { class: cls, style: { flex: `${Math.max(1, w)} 1 0` } }, h("label", {}, label), h("span", {}, String(val)));
   const card = S.card || {};
-  v.replaceChildren(
+  const usageBar = usage ? h("div", { class: "panel usage" + (usage.contacts >= 50 ? " full" : "") },
+    h("div", { class: "row", style: { justifyContent: "space-between", alignItems: "center" } },
+      h("div", {}, h("b", { style: { fontWeight: 500 } }, `Free plan · ${usage.contacts} of 50 contacts`),
+        h("div", { class: "small muted" }, usage.missed > 0 ? `${usage.missed} ${usage.missed === 1 ? "person" : "people"} tried to send you their details after you reached the limit. Upgrade to keep receiving them.`
+          : usage.contacts >= 40 ? "You're close to the Free limit. Upgrade for unlimited contacts." : "Upgrade for up to 5 cards, your brand colours and logo, and unlimited contacts.")),
+      h("button", { class: "btn dark sm", onclick: () => upgrade("contacts") }, "Upgrade")),
+    h("div", { class: "ubar" }, h("i", { style: { width: Math.min(100, usage.contacts * 2) + "%" } }))) : null;
+  v.replaceChildren(usageBar,
     h("div", { class: "top" },
       h("div", {}, h("div", { class: "hd", style: { marginBottom: "14px" } }, h("h1", {}, `Welcome in, ${card.first_name || "there"}`)),
         h("div", { class: "funnel" }, seg("f1", "Card views", views, 3), seg("f2", "Saved", saves, 2), seg("f3", "New contacts", leads, 4), seg("f4", "Followed up", followed, 2))),
@@ -252,7 +281,8 @@ async function cardView(v) {
     const tileEl = h("div", { class: "imgtile" + (has ? " has" : "") + (round ? " round" : "") },
       has ? h("img", { src: photoUrl(k === "photo_path" ? D[k].replace(/\.(\w+)$/, ".vcf.jpg") : D[k], bust), alt: "", onerror: (e) => { e.target.onerror = null; e.target.src = photoUrl(D[k], bust); } }) : h("span", { class: "plus" }, "+"),
       h("span", { class: "lbl" }, label), file,
-      h("button", { type: "button", class: "cover", "aria-label": (has ? "Change " : "Add ") + label, onclick: () => file.click() }),
+      !has && k !== "photo_path" && rank() < 1 ? lockBadge(k === "logo_path" ? "logo" : "cover") : null,
+      h("button", { type: "button", class: "cover", "aria-label": (has ? "Change " : "Add ") + label, onclick: () => (k !== "photo_path" && rank() < 1 ? upgrade(k === "logo_path" ? "logo" : "cover") : file.click()) }),
       has ? h("button", { type: "button", class: "rm", "aria-label": "Remove " + label, onclick: () => { const old = D[k]; set(k, null, true); if (old) sb.storage.from("photos").remove(k === "photo_path" ? [old, old.replace(/\.(\w+)$/, ".vcf.jpg")] : [old]); tileEl.replaceWith(imgTile(k, label, round)); } }, "×") : null);
     return tileEl;
   };
@@ -292,15 +322,19 @@ async function cardView(v) {
   }
   const secImg = h("section", { class: "bsec" }, h("h3", {}, "Add images"),
     h("div", { class: "imgtiles" }, imgTile("logo_path", "Company logo"), imgTile("photo_path", "Profile picture", true), imgTile("cover_path", "Cover photo")),
-    S.fx.enhance ? h("label", { class: "row small", style: { flexWrap: "nowrap" } }, h("span", { class: "switch" }, enhance, h("span")), h("span", {}, "Studio finish for your profile picture: remove the background and add a soft backdrop")) : null);
+    S.fx.enhance ? (rank() < 1 ? h("button", { type: "button", class: "row small linkrow", onclick: () => upgrade("studio") }, lockBadge("studio"), h("span", {}, "Studio finish for your profile picture"))
+      : h("label", { class: "row small", style: { flexWrap: "nowrap" } }, h("span", { class: "switch" }, enhance, h("span")), h("span", {}, "Studio finish for your profile picture: remove the background and add a soft backdrop"))) : null);
+  if (rank() < 1) enhance.checked = false;
 
   // ---------- 3. brand colour
   const COLORS = ["#f25c54", "#ff8a3d", "#f5b700", "#c8a15a", "#3bb143", "#14c8b4", "#1e9bff", "#3a5bff", "#9b51e0", "#e64fd0", "#2b2c31", "#a8b3bd"];
   const custom = h("input", { type: "color", value: /^#[0-9a-f]{6}$/i.test(D.accent) ? D.accent : "#3a5bff", oninput: (e) => pickColor(e.target.value) });
   const swRow = h("div", { class: "swrow" });
+  const freeLock = rank() < 1;
   const paintColors = () => swRow.replaceChildren(
-    h("label", { class: "sw rainbow" + (D.accent && !COLORS.includes(D.accent.toLowerCase()) ? " on" : ""), title: "Custom colour" }, custom),
-    ...COLORS.map((col) => h("button", { type: "button", class: "sw" + ((D.accent || "").toLowerCase() === col ? " on" : ""), style: { background: col }, title: col, onclick: () => pickColor(col) })));
+    freeLock ? h("button", { type: "button", class: "sw rainbow", title: "Custom colour", onclick: () => upgrade("colour") }) : h("label", { class: "sw rainbow" + (D.accent && !COLORS.includes(D.accent.toLowerCase()) ? " on" : ""), title: "Custom colour" }, custom),
+    ...COLORS.map((col) => h("button", { type: "button", class: "sw" + (freeLock ? " locked" : "") + ((D.accent || "").toLowerCase() === col ? " on" : ""), style: { background: col }, title: col, onclick: () => (freeLock ? upgrade("colour") : pickColor(col)) })),
+    freeLock ? lockBadge("colour") : null);
   const pickColor = (col) => { set("accent", col.toLowerCase()); paintColors(); paintLayouts(); };
   paintColors();
   const bgRow = h("div", { class: "swrow" }, THEME_SW.map(([k, a, b]) => h("button", { type: "button", title: k, class: "sw sm" + (D.theme === k ? " on" : ""), style: { background: `linear-gradient(135deg, ${a} 50%, ${b} 50%)` }, onclick: (e) => { set("theme", k); $$(".sw.sm", bgRow).forEach((x) => x.classList.remove("on")); e.currentTarget.classList.add("on"); } })));
@@ -309,8 +343,9 @@ async function cardView(v) {
 
   // ---------- 4. layout
   const layRow = h("div", { class: "layrow" });
-  const paintLayouts = () => (layRow.style.setProperty("--acc", /^#[0-9a-f]{6}$/i.test(D.accent || "") ? D.accent : "#ff8a3d"), layRow.replaceChildren(...LAYOUTS.map(([k, n, svg]) => h("button", { type: "button", class: "laytile" + (D.layout === k ? " on" : ""), onclick: () => { set("layout", k, true); paintLayouts(); } },
-    h("span", { html: `<svg viewBox="0 0 48 60" width="64" height="80">${svg}</svg>` }), h("span", { class: "small" }, n)))));
+  const paintLayouts = () => (layRow.style.setProperty("--acc", /^#[0-9a-f]{6}$/i.test(D.accent || "") ? D.accent : "#ff8a3d"), layRow.replaceChildren(...LAYOUTS.map(([k, n, svg]) => { const lk = rank() < 1 && !["framed", "classic"].includes(k);
+    return h("button", { type: "button", class: "laytile" + (D.layout === k ? " on" : "") + (lk ? " locked" : ""), onclick: () => { if (lk) return upgrade("layout"); set("layout", k, true); paintLayouts(); } },
+    h("span", { html: `<svg viewBox="0 0 48 60" width="64" height="80">${svg}</svg>` }), h("span", { class: "small" }, n), lk ? lockBadge("layout") : null); })));
   paintLayouts();
   const secLayout = h("section", { class: "bsec" }, h("h3", {}, "Layout"), D.photo_path || D.cover_path ? null : h("p", { class: "small muted" }, "Add a profile picture or cover photo to get the most from each layout."), layRow);
 
@@ -376,6 +411,7 @@ function selectCard(id) {
   $$('nav.side a[target=_blank]').forEach((a) => (a.href = cardUrl())); route();
 }
 function newCard() {
+  if (rank() < 1 && S.cards.length >= 1) return upgrade("cards");
   const kinds = [["business", "Business", "Your work card with company, title and logo."], ["personal", "Personal", "Just you — no company details. Great for friends and networking."], ["event", "Event", "A card for one event, with its own link, stats and status line."]];
   let kind = "business";
   const tiles = kinds.map(([k, n, d]) => h("button", { type: "button", class: "plan" + (k === kind ? " cur" : ""), style: { textAlign: "left" }, onclick: (e) => { kind = k; $$(".plan", f).forEach((x) => x.classList.remove("cur")); e.currentTarget.classList.add("cur"); if (!slugIn.dataset.touched) slugIn.value = suggest(); } }, h("b", { style: { fontSize: "17px" } }, n), h("span", { class: "small muted" }, d)));
@@ -582,7 +618,7 @@ async function integrations(v) {
   const { data: hasKey } = await sb.rpc("has_odoo_key", { p_org: S.org.id });
   const mark = (k, letters, col) => INTEG_ICON[k] ? h("span", { class: "ilogo", style: { color: INTEG_ICON[k].hex }, html: `<svg viewBox="0 0 24 24" fill="currentColor"><path d="${INTEG_ICON[k].d}"/></svg>` }) : h("span", { class: "ilogo txt", style: { background: col } }, letters);
   const hook = () => !!S.settings?.webhook_url;
-  const tile = (logo, name, sub, status, onclick) => h("button", { type: "button", class: "itile", onclick }, logo, h("span", { class: "it" }, h("b", {}, name), h("span", {}, sub)), status ? h("span", { class: "ist " + status[0] }, status[1]) : null);
+  const tile = (logo, name, sub, status, onclick) => { const lk = rank() < 2; if (lk) { status = null; } return h("button", { type: "button", class: "itile", onclick: lk ? () => upgrade(/Contacts$/.test(name) ? "export" : "integrations") : onclick }, logo, h("span", { class: "it" }, h("b", {}, name), h("span", {}, sub)), status ? h("span", { class: "ist " + status[0] }, status[1]) : lk ? lockBadge(/Contacts$/.test(name) ? "export" : "integrations") : null); };
   async function saveSet(patch) { const { data, error } = await sb.from("org_settings").update({ ...patch, updated_at: new Date().toISOString() }).eq("org_id", S.org.id).select().single(); if (error) { toast(errMsg(error)); return false; } S.settings = data; return true; }
   function odooDrawer() {
     const of = h("form", { class: "form" },
@@ -737,7 +773,7 @@ async function leads(v) {
   const csv = () => { const cols = ["first_name", "last_name", "company", "title", "phone", "phone2", "email", "website", "interests", "notes", "source", "status", "created_at"];
     const esc = (x) => `"${String(Array.isArray(x) ? x.join("; ") : x ?? "").replace(/"/g, '""')}"`;
     download("wasla-contacts.csv", URL.createObjectURL(new Blob(["﻿" + [cols.join(","), ...rows.map((r) => cols.map((c) => esc(r[c])).join(","))].join("\n")], { type: "text/csv" }))); };
-  v.replaceChildren(header("Contacts", isAdmin() ? "Everyone your team met" : "People you met", h("button", { class: "btn outline sm", onclick: csv }, "Export CSV"), h("a", { class: "btn dark sm", href: appLink("#scan") }, "Add")),
+  v.replaceChildren(header("Contacts", isAdmin() ? "Everyone your team met" : "People you met", h("button", { class: "btn outline sm", onclick: () => (rank() < 2 ? upgrade("export") : csv()) }, rank() < 2 ? lockBadge("export") : null, " Export CSV"), h("a", { class: "btn dark sm", href: appLink("#scan") }, "Add")),
     h("div", { class: "row", style: { marginBottom: "12px" } }, q, st, count),
     data.length ? h("div", { class: "panel", style: { padding: "6px 10px", overflowX: "auto" } }, h("table", {}, h("thead", {}, h("tr", {}, ["Name", "Company", "Contact", "How", "Status", "Date"].map((x, i) => h("th", { class: i === 2 || i === 3 || i === 5 ? "hide-m" : "" }, x)))), body))
       : h("div", { class: "panel empty" }, "No contacts yet. Share your card, or scan a paper card."));
@@ -765,6 +801,7 @@ async function openLead(id, onChange) {
 
 // ---------------------------------------------------------------- team
 async function team(v) {
+  if (rank() < 3) return v.replaceChildren(header("Team", "Invite colleagues, give everyone a matching card and see every rep's contacts in one place."), h("div", { class: "panel upsell", style: { maxWidth: "620px" } }, lockBadge("team"), h("h2", {}, "Available on the Business plan"), h("p", { class: "muted" }, "Invite colleagues, give everyone a matching card and see every rep's contacts in one place."), h("div", { class: "row" }, h("button", { class: "btn dark", onclick: () => upgrade("team") }, "See what Business includes"))));
   const [{ data: mem }, { data: cards }, { data: inv }] = await Promise.all([
     sb.from("members").select("user_id, role, created_at").eq("org_id", S.org.id),
     sb.from("cards").select("id, user_id, slug, first_name, last_name, title, email, photo_path, published").eq("org_id", S.org.id),
@@ -792,6 +829,7 @@ async function team(v) {
 
 // ---------------------------------------------------------------- events
 async function events(v) {
+  if (rank() < 3) return v.replaceChildren(header("Events", "Tag every contact with the event, show your hall and stand on cards, and see results per event."), h("div", { class: "panel upsell", style: { maxWidth: "620px" } }, lockBadge("events"), h("h2", {}, "Available on the Business plan"), h("p", { class: "muted" }, "Tag every contact with the event, show your hall and stand on cards, and see results per event."), h("div", { class: "row" }, h("button", { class: "btn dark", onclick: () => upgrade("events") }, "See what Business includes"))));
   const { data } = await sb.from("events").select("*").eq("org_id", S.org.id).order("starts_on", { ascending: false }); S.events = data || [];
   const f = h("form", { class: "panel form" }, h("div", { class: "sec" }, "New event"),
     h("label", { class: "f" }, "Name", h("input", { name: "name", required: true, placeholder: "GITEX Global 2026" })),

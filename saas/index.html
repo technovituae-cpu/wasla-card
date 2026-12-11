@@ -476,6 +476,10 @@ form.addEventListener("submit", async (e) => {
 const io = new IntersectionObserver((es) => es.forEach((x) => { if (x.isIntersecting) { x.target.classList.add("in"); io.unobserve(x.target); } }), { threshold: 0.12 });
 document.querySelectorAll(".reveal").forEach((el) => io.observe(el));
 applyLang();
+
+// ?plan=pro#order (from the dashboard's Upgrade button) preselects that plan in the order form.
+{ const want = new URLSearchParams(location.search).get("plan"); const m = { enterprise: "ent", teams: "business" }[want] || want;
+  if (PLANS.some((p) => p.k === m && p.k !== "free")) { sel.value = m; seats.value = Math.max(+seats.value || 1, m === "business" ? 5 : m === "ent" ? 100 : 1); summary(); setTimeout(() => document.getElementById("order")?.scrollIntoView(), 400); } }
 </script>
 </body>
 </html>
