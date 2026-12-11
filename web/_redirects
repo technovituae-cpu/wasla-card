@@ -2,3 +2,5 @@
 /app      /app.html    200
 /app/*    /app.html    200
 /join/*   /app.html    200
+/privacy   /privacy.html  200
+/terms     /terms.html    200
