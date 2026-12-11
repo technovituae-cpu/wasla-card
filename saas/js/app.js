@@ -118,8 +118,8 @@ function authView(mode = joinCode || location.hash === "#signup" || QS.has("sign
     err, btn);
   const title = joinCode ? "Join your team" : mode === "up" ? "Create an account" : "Welcome back";
   const sub = joinCode ? "Create your account to get your team card." : mode === "up" ? "Get your free digital business card — share it with a tap, scan paper cards and follow up on WhatsApp." : "Sign in to your cards, contacts and follow-ups.";
-  app().replaceChildren(h("div", { class: "auth2" },
-    h("aside", { class: "aaside" }, h("i", { class: "m1" }), h("i", { class: "m2" }), h("i", { class: "m3" }),
+  app().replaceChildren(h("div", { class: "auth2" }, h("div", { class: "authcard" },
+    h("aside", { class: "aaside" }, h("i", { class: "m1" }), h("i", { class: "m2" }), h("i", { class: "m3" }), h("i", { class: "m4" }),
       h("a", { class: "brand", href: "./", style: { padding: 0 } }, h("img", { src: "assets/mark.svg?v=2", alt: "" }), "wasla"),
       h("div", { class: "acopy" }, h("span", {}, "You can easily"), h("p", {}, "Share your card in one tap and follow up every lead in seconds."))),
     h("main", { class: "aform" }, h("div", { class: "ainner" },
@@ -127,7 +127,7 @@ function authView(mode = joinCode || location.hash === "#signup" || QS.has("sign
       h("h1", {}, title), h("p", { class: "muted" }, sub),
       f,
       h("p", { class: "aswitch small" }, mode === "up" ? "Already have an account? " : "New to Wasla? ",
-        h("button", { type: "button", class: "linkbtn", onclick: () => authView(mode === "up" ? "in" : "up") }, mode === "up" ? "Sign in" : "Create an account"))))));
+        h("button", { type: "button", class: "linkbtn", onclick: () => authView(mode === "up" ? "in" : "up") }, mode === "up" ? "Sign in" : "Create an account")))))));
 }
 function resetPassword() {
   const p = h("input", { type: "password", minlength: 8, autocomplete: "new-password" });
