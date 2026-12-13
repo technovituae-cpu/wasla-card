@@ -177,7 +177,16 @@ footer{padding:40px 0 60px;color:var(--muted);font-size:13px}
 @media(max-width:620px){.steps,.plans,.two{grid-template-columns:1fr}.ptop{min-height:0}.toastx{bottom:-2%;right:2%}.tc.c2{left:2%}.hero{padding-top:10px}section{padding:50px 0}.acts .hide-s{display:none}
  .stage{height:400px}.tc{width:250px}.tc.c2{top:36%}.chipf{display:none}.qr{width:56px;height:56px}
  .bento{grid-template-columns:1fr;grid-template-areas:"a" "b" "c" "d" "e" "f" "g" "h"}.t-g,.t-h{flex-direction:column;align-items:stretch}.bub{width:100%}.minis i{width:84px}
- .mailf{flex-wrap:wrap}.mailf .ast{display:none}.mailf .btn{width:100%}}
+ .mailf{flex-wrap:wrap}.mailf .ast{display:none}.mailf .btn{width:100%}
+ .plans{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;gap:12px;margin:0 -18px;padding:4px 18px 10px;scrollbar-width:none;align-items:flex-start}
+ .plans::-webkit-scrollbar{display:none}
+ .plans .plan{flex:0 0 86%;scroll-snap-align:center}
+ .plans .pbody{display:none}.plans .plan.open .pbody{display:block}
+ .plan .pmore{display:flex}div.swipe{display:flex}}
+.pmore{display:none;width:100%;align-items:center;justify-content:center;gap:6px;background:none;border:0;border-top:1px solid var(--line);padding:14px;font:500 14px/1 inherit;color:#2f4fd6;cursor:pointer}
+.pmore svg{transition:transform .2s}.plan.open .pmore svg{transform:rotate(180deg)}
+.swipe{display:none;align-items:center;justify-content:space-between;gap:10px;margin:-6px 0 12px;color:var(--muted);font-size:13px}
+.swipe .dots{display:flex;gap:6px}.swipe .dots i{width:6px;height:6px;border-radius:9px;background:#cfd1d8;transition:all .25s}.swipe .dots i.on{width:18px;background:#16171b}
 
 /* ---------- monochrome concept (MachinaFusion-style) ---------- */
 :root{--holo:linear-gradient(115deg,#1f3dff 0%,#5868ff 18%,#a98bff 34%,#ffb3e0 50%,#ff7a45 64%,#ffc4e6 74%,#4f86ff 88%,#1f3dff 100%);
@@ -409,6 +418,7 @@ html[dir=rtl] .wp{right:auto;left:clamp(20px,5vw,70px)}
   <section id="pricing">
     <div class="sh reveal"><div class="kicker" data-t="k_price">Pricing</div><h2 data-t="h_price">Start free. Upgrade when your team joins.</h2><p data-t="p_price">Prices in UAE dirhams, VAT not included. Cancel any time.</p></div>
     <div class="toggle"><button type="button" data-b="monthly" data-t="monthly">Monthly</button><button type="button" data-b="yearly" class="on"><span data-t="yearly">Yearly</span><span class="save" data-t="save20">save 20%</span></button></div>
+    <div class="swipe" aria-hidden="true"><span data-t="swipe">Swipe to compare plans →</span><span class="dots" id="pdots"></span></div>
     <div class="plans" id="plans"></div>
     <div class="addon reveal">
       <div class="nfc"><b>wasla</b><span>Sara Khalid<br>Head of Partnerships</span></div>
@@ -482,6 +492,7 @@ const T = {
     pro_g: [["", ["Ready-made WhatsApp and email thank-yous", "Contact notes, status and interests", "Export contacts to Excel, Google and Outlook", "Odoo CRM integration", "Zapier, Make and n8n webhooks", "Connect HubSpot, Salesforce, Zoho and more via Zapier"]]],
     business_n: "Business", business_u: "For teams", business_d: "Manage your team, capture leads at events and send everything to your CRM.", business_plus: "Everything in Pro, plus:",
     business_g: [["Professional presence", ["Digital business cards for your whole team", "Company logo and colours on every card", "Invite and remove people in one click"]], ["Lead capture", ["Event mode with your hall and stand", "Team paper card scanning", "Every contact tagged with the event"]], ["Sync & insights", ["Odoo CRM leads for the whole team", "Team dashboard: contacts per rep and per event", "Shared contacts and Excel export"]]],
+    see_feat: "See what's included", hide_feat: "Hide features", swipe: "Swipe to compare plans →",
     per_card: "per card, one-time", business_note: "per person / month, billed yearly, from 5 people", business_note_m: "per person / month, from 5 people", addon_h: "NFC cards", addon_p: "Optional add-on",
     ent_n: "Enterprise", ent_u: "For organisations", ent_d: "Volume pricing, set-up by our Odoo team and support tailored to your organisation.", ent_plus: "Everything in Business, plus:",
     ent_g: [["Platform", ["Several teams and admins"]], ["Commercial", ["Custom contract terms", "Volume-based pricing", "Invoice billing"]], ["Support", ["Odoo CRM set up by our Odoo team", "Onboarding and NFC card printing", "Dedicated account manager", "Priority support"]]],
@@ -529,6 +540,7 @@ const T = {
     fl1: "مسح أو تبادل", fl2: "عميل محتمل في Odoo", fl3: "مسار مبيعاتك",
     k_price: "الأسعار", h_price: "ابدأ مجاناً، وطوّر خطتك عندما ينضم فريقك.", p_price: "الأسعار بالدرهم الإماراتي ولا تشمل ضريبة القيمة المضافة. يمكنك الإلغاء في أي وقت.",
     monthly: "شهري", yearly: "سنوي", save20: "وفّر 20%",
+    see_feat: "شاهد ما تتضمنه", hide_feat: "إخفاء الميزات", swipe: "اسحب لمقارنة الخطط ←",
     nfc_h: "بطاقات أعمال NFC", nfc_p: "بطاقة مطبوعة فاخرة عليها رمز QR وبداخلها شريحة NFC. المسها بأي هاتف فتفتح بطاقتك في وصلة. تصلك جاهزة للاستخدام.", per_card: "للبطاقة، دفعة واحدة", order_nfc: "اطلب البطاقات",
     h_faq: "أسئلة نسمعها كثيراً",
     q1: "هل يحتاج من أقابله إلى تحميل تطبيق؟", a1: "لا. تفتح بطاقتك في متصفح هاتفه من رمز QR أو الرابط أو بطاقة NFC، ويحفظ رقمك بلمسة واحدة.",
@@ -592,9 +604,16 @@ function renderPlans() {
       <div class="ptop"><div class="phd"><h3>${esc(t(p.k + "_n"))}</h3><span class="ub">${esc(t(p.k + "_u"))}</span></div>
         <div class="price">${p.custom ? esc(t("custom")) : price === 0 ? esc(fmt(0)) : esc(fmt(price))}${!p.custom && price ? `<small>/ ${esc(lang === "ar" ? "شهرياً" : "month")}</small>` : ""}</div>
         <div class="per">${esc(note)}</div><p class="pdesc">${esc(t(p.k + "_d"))}</p>${addon}${cta}</div>
+      <button class="pmore" type="button" aria-expanded="false" data-n="${t(p.k + "_g").reduce((a, g) => a + g[1].length, 0)}"><span>${esc(t("see_feat"))} (${t(p.k + "_g").reduce((a, g) => a + g[1].length, 0)})</span><svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="m4 6 4 4 4-4"/></svg></button>
       <div class="pbody">${t(p.k + "_plus") ? `<div class="plus">${esc(t(p.k + "_plus"))}</div>` : ""}${groups}</div></div>`;
   }).join("");
+  $("pdots").innerHTML = PLANS.map(() => "<i></i>").join(""); planDot();
 }
+function planDot() { const box = $("plans"), cards = [...box.children]; if (!cards.length) return;
+  const mid = box.getBoundingClientRect().left + box.clientWidth / 2;
+  let best = 0, d = 1e9; cards.forEach((c, i) => { const r = c.getBoundingClientRect(), x = Math.abs(r.left + r.width / 2 - mid); if (x < d) { d = x; best = i; } });
+  [...$("pdots").children].forEach((x, i) => x.classList.toggle("on", i === best)); }
+$("plans").addEventListener("scroll", () => requestAnimationFrame(planDot), { passive: true });
 const sel = $("oPlan"), bill = $("oBill"), seats = $("oSeats"), nfc = $("oNfc");
 function renderSelect() { const v = sel.value || "business"; sel.innerHTML = PLANS.filter((p) => p.k !== "free").map((p) => `<option value="${p.k}">${esc(t(p.k + "_n"))}</option>`).join("") + `<option value="nfc">${esc(t("nfc_h"))}</option>`; sel.value = v; }
 const minSeats = () => sel.value === "business" ? 5 : 1;
@@ -610,6 +629,8 @@ function summary() {
 [sel, bill, seats, nfc].forEach((x) => x.addEventListener("input", summary));
 [sel, seats].forEach((x) => x.addEventListener("change", () => { if ((+seats.value || 0) < minSeats()) { seats.value = minSeats(); summary(); } }));
 document.addEventListener("click", (e) => {
+  const m = e.target.closest(".pmore");
+  if (m) { const pl = m.closest(".plan"), o = pl.classList.toggle("open"); m.setAttribute("aria-expanded", String(o)); m.querySelector("span").textContent = o ? t("hide_feat") : `${t("see_feat")} (${m.dataset.n})`; return; }
   const o = e.target.closest("[data-order]");
   if (o) { const k = o.dataset.order; if (k === "nfc") { if (!+nfc.value) nfc.value = 1; } else { sel.value = k; seats.value = Math.max(+seats.value || 1, k === "business" ? 5 : k === "ent" ? 100 : 1); }
     bill.value = billing; summary(); $("order").scrollIntoView({ behavior: "smooth" }); return; }
