@@ -168,4 +168,56 @@ reset role; set role authenticated; select t_as('44444444-4444-4444-4444-4444444
 select (plan_usage((select org_id from cards where slug='solo-one'))->>'missed')='1' and (plan_usage((select org_id from cards where slug='solo-one'))->>'contacts')='50' as mu \gset
 \if :mu \echo PASS free: missed contact counted, total stays 50 \else \echo FAIL missed count \endif
 reset role;
+
+-- platform owner console
+insert into platform_admins(user_id) values ('11111111-1111-1111-1111-111111111111') on conflict do nothing;
+set role authenticated; select t_as('22222222-2222-2222-2222-222222222222');
+do $$ begin perform admin_orgs(); raise exception 'should fail'; exception when others then if sqlerrm <> 'forbidden' then raise; end if; end $$;
+\echo PASS admin: normal user cannot list workspaces
+do $$ begin perform admin_users(); raise exception 'should fail'; exception when others then if sqlerrm <> 'forbidden' then raise; end if; end $$;
+\echo PASS admin: normal user cannot list people
+select not is_platform_admin() as na \gset
+\if :na \echo PASS admin: rep is not platform admin \else \echo FAIL rep admin flag \endif
+do $$ begin perform 1 from platform_admins; raise exception 'should fail'; exception when insufficient_privilege then null; end $$;
+\echo PASS admin: admin table hidden from clients
+reset role; set role anon; select t_as('');
+do $$ begin perform admin_overview(); raise exception 'should fail'; exception when insufficient_privilege then null; when others then if sqlerrm <> 'forbidden' then raise; end if; end $$;
+\echo PASS admin: visitors cannot call console
+reset role; set role authenticated; select t_as('11111111-1111-1111-1111-111111111111');
+select is_platform_admin() as ia \gset
+\if :ia \echo PASS admin: owner is platform admin \else \echo FAIL owner admin flag \endif
+select json_array_length(admin_orgs()) >= 2 and json_array_length(admin_orgs()) > (select count(*) from orgs) as ao \gset
+\if :ao \echo PASS admin: sees every workspace \else \echo FAIL admin orgs \endif
+select json_array_length(admin_users()) = 4 as au \gset
+\if :au \echo PASS admin: sees every person \else \echo FAIL admin users \endif
+select (admin_overview()->>'orgs')::int >= 2 as ov \gset
+\if :ov \echo PASS admin: overview counts \else \echo FAIL overview \endif
+reset role; select (select org_id from cards where slug='solo-one') as sorg \gset
+set role authenticated; select t_as('11111111-1111-1111-1111-111111111111');
+select (admin_set_plan(:'sorg', 'business')->>'ok')='true' as sp \gset
+reset role; select plan='business' and seats>=5 as spok from orgs where id = :'sorg' \gset
+\if :spok \echo PASS admin: plan changed to Business with 5 seats \else \echo FAIL set plan \endif
+set role authenticated; select t_as('11111111-1111-1111-1111-111111111111');
+do $$ begin perform admin_set_plan(gen_random_uuid(), 'gold'); raise exception 'should fail'; exception when others then if sqlerrm <> 'bad_plan' then raise; end if; end $$;
+\echo PASS admin: unknown plan refused
+select (admin_suspend(:'sorg', true, 'unpaid')->>'ok')='true' as su \gset
+reset role; set role anon; select t_as('');
+select public_card('solo-one') is null as hid \gset
+\if :hid \echo PASS admin: suspended card no longer opens \else \echo FAIL suspended card visible \endif
+do $$ begin perform submit_swap('solo-one','{"name":"X","phone":"+971500000009","consent":true}'::jsonb); raise exception 'should fail'; exception when others then if sqlerrm <> 'card_not_found' then raise; end if; end $$;
+\echo PASS admin: suspended card takes no contacts
+reset role; set role authenticated; select t_as('11111111-1111-1111-1111-111111111111');
+select (admin_suspend(:'sorg', false)->>'ok')='true' as us \gset
+reset role; set role anon; select t_as('');
+select public_card('solo-one') is not null as back \gset
+\if :back \echo PASS admin: restored card opens again \else \echo FAIL restore \endif
+select (submit_inquiry('{"kind":"order","plan":"business","name":"Buyer","email":"b@x.ae","seats":5}'::jsonb)->>'ok')='true' as iq \gset
+\if :iq \echo PASS orders: Business order saves \else \echo FAIL business order \endif
+reset role; select id as iqid from inquiries order by created_at desc limit 1 \gset
+set role authenticated; select t_as('11111111-1111-1111-1111-111111111111');
+select (admin_inquiry_status(:'iqid', 'contacted', 'called')->>'ok')='true' as is1 \gset
+\if :is1 \echo PASS admin: order marked contacted \else \echo FAIL inquiry status \endif
+do $$ begin perform admin_grant('owner@t.ae', false); raise exception 'should fail'; exception when others then if sqlerrm <> 'cannot_remove_self' then raise; end if; end $$;
+\echo PASS admin: cannot remove yourself
+reset role;
 \echo DONE

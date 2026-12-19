@@ -304,6 +304,21 @@ html[dir=rtl] .eye{right:auto;left:8px}
 .sbtns{display:grid;grid-template-columns:repeat(auto-fit,minmax(0,1fr));gap:8px}
 .sbtn{height:44px;border:1px solid #dfe2e7;border-radius:12px;background:#fff;display:flex;align-items:center;justify-content:center;gap:8px;font-size:13.5px;font-weight:500;transition:border-color .2s,background .2s}
 .sbtn:hover{border-color:#16171b;background:#fafbfc}
+
+/* Wasla admin console */
+.otiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:16px 0}
+.otile{background:#fff;border:1px solid var(--line);border-radius:20px;padding:18px 20px;display:flex;flex-direction:column;gap:2px;color:inherit;text-decoration:none;transition:border-color .2s,transform .2s}
+a.otile:hover{border-color:#5868ff;transform:translateY(-2px)}
+.otile b{font-size:32px;font-weight:500;letter-spacing:-.02em}.otile span{font-size:14px}.otile small{color:var(--muted);font-size:12.5px}
+.split2{display:grid;grid-template-columns:1.4fr 1fr;gap:12px}
+.obars{display:flex;align-items:flex-end;gap:3px;height:140px;margin:8px 0}
+.obars i{flex:1;background:linear-gradient(#5868ff,#a98bff);border-radius:4px 4px 2px 2px;min-height:3px}
+.oplan{display:grid;grid-template-columns:96px 1fr 34px;align-items:center;gap:10px;padding:8px 0}.oplan .ubar{margin:0}.oplan b{text-align:right;font-weight:500}
+.sharetabs + div{margin-top:4px}
+.drawer .form{grid-template-columns:minmax(0,1fr)}
+.olist .li .t span{white-space:normal}
+@media(max-width:760px){.otiles{grid-template-columns:1fr 1fr}.split2{grid-template-columns:1fr}.otile b{font-size:26px}
+ .otabs a{padding:9px 12px;font-size:13.5px}.olist .li{flex-wrap:wrap}.olist .li .t{flex:1 1 100%}}
 </style>
 </head>
 <body>
@@ -311,6 +326,6 @@ html[dir=rtl] .eye{right:auto;left:8px}
 <div id="app"><div class="auth"><span class="spin"></span></div></div>
 <div class="scrim" id="scrim"></div><aside class="drawer" id="drawer"></aside>
 <script src="js/qrcode.js?v=16"></script>
-<script type="module" src="js/app.js?v=25"></script>
+<script type="module" src="js/app.js?v=26"></script>
 </body>
 </html>
