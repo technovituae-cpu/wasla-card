@@ -16,9 +16,10 @@ const ICON = {
   leads: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.3 3.4-5 6.5-5s5.7 1.7 6.5 5M16 4.5a3.5 3.5 0 0 1 0 7M18 15c1.8.6 3 2.4 3.5 5"/></svg>',
   team: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="7" r="3"/><circle cx="5" cy="10" r="2.2"/><circle cx="19" cy="10" r="2.2"/><path d="M7 20c.6-3 2.6-5 5-5s4.4 2 5 5M1.5 18c.4-1.8 1.6-3 3.5-3M22.5 18c-.4-1.8-1.6-3-3.5-3"/></svg>',
   events: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>',
+  owner: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 4.5 6v5.5c0 4.6 3.2 8.4 7.5 9.5 4.3-1.1 7.5-4.9 7.5-9.5V6z"/><path d="m9 12 2 2 4-4"/></svg>',
   settings: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>',
 };
-const NAV = [["home", "Home"], ["card", "My card"], ["share", "Share"], ["scan", "Scan"], ["leads", "Leads"], ["team", "Team", 1], ["events", "Events", 1], ["integrations", "Integrations", 1], ["settings", "Settings"]];
+const NAV = [["home", "Home"], ["card", "My card"], ["share", "Share"], ["scan", "Scan"], ["leads", "Leads"], ["team", "Team", 1], ["events", "Events", 1], ["integrations", "Integrations", 1], ["settings", "Settings"], ["owner", "Wasla admin", 2]];
 const STATUS = { new: ["New", "yel"], contacted: ["Contacted", "sky"], hot: ["Hot", "hot"], won: ["Won", "ok"], lost: ["Lost", "warn"] };
 const INTS = ["Our services", "Partnership", "Pricing", "A demo", "Careers"];
 const fmtDate = (d) => new Date(d).toLocaleDateString(undefined, { day: "numeric", month: "short" });
@@ -69,11 +70,13 @@ async function boot(session) {
   const { data: mem } = await sb.from("members").select("org_id, role, orgs(*)").eq("user_id", S.user.id).limit(1);
   if (!mem?.length) return onboard();
   S.org = mem[0].orgs; S.role = mem[0].role;
-  const [{ data: card }, { data: st }, { data: ev }] = await Promise.all([
+  const [{ data: card }, { data: st }, { data: ev }, { data: pa }, { data: os }] = await Promise.all([
     sb.from("cards").select("*").eq("org_id", S.org.id).eq("user_id", S.user.id).order("created_at"),
     sb.from("org_settings").select("*").eq("org_id", S.org.id).maybeSingle(),
     sb.from("events").select("*").eq("org_id", S.org.id).order("starts_on", { ascending: false }),
+    sb.rpc("is_platform_admin"), sb.rpc("org_status", { p_org: S.org.id }),
   ]);
+  S.platform = pa === true; S.suspended = !!os?.suspended;
   S.cards = card || []; let pick = null; try { pick = localStorage.getItem("wl-card"); } catch {}
   S.card = S.cards.find((c) => c.id === pick) || S.cards[0] || null; S.settings = st || {}; S.events = ev || [];
   sessionStorage.removeItem("wl-join");
@@ -190,7 +193,7 @@ async function onboard() {
 
 // ---------------------------------------------------------------- shell & router
 function shell() {
-  const items = NAV.filter(([, , adm]) => !adm || isAdmin());
+  const items = NAV.filter(([, , adm]) => !adm || (adm === 2 ? S.platform : isAdmin()));
   const link = ([k, label]) => h("a", { href: appLink("#" + k), "data-k": k, class: k === "scan" ? "scanbtn" : "" , html: ICON[k] + `<span>${label}</span>` });
   app().replaceChildren(h("div", { class: "shell" },
     h("nav", { class: "side" }, h("div", { class: "brand" }, h("img", { src: "assets/mark.svg?v=2", alt: "" }), "wasla"), items.map(link), h("div", { class: "grow" }),
@@ -199,13 +202,14 @@ function shell() {
     h("main", { id: "view" }),
     h("nav", { class: "tabbar" }, ["home", "card", "scan", "leads", "settings"].map((k) => link(NAV.find((n) => n[0] === k))))));
 }
-const VIEWS = { home, card: cardView, share, scan, leads, team, events, integrations, settings };
+const VIEWS = { home, card: cardView, share, scan, leads, team, events, integrations, settings, owner };
 function route() {
-  let k = (location.hash || "#home").slice(1).split("?")[0]; if (!VIEWS[k] || (["team", "events", "integrations"].includes(k) && !isAdmin())) k = "home";
+  let k = (location.hash || "#home").slice(1).split("?")[0]; if (!VIEWS[k] || (["team", "events", "integrations"].includes(k) && !isAdmin()) || (k === "owner" && !S.platform)) k = "home";
   $$("nav a[data-k]").forEach((a) => a.classList.toggle("on", a.dataset.k === k)); closeDrawer();
   const v = $("#view"); v.replaceChildren(h("div", { class: "empty" }, h("span", { class: "spin" }))); window.scrollTo(0, 0); VIEWS[k](v);
 }
-const header = (title, sub, ...actions) => h("div", { class: "hd" }, h("div", {}, h("h1", {}, title), sub ? h("p", { class: "muted small", style: { marginTop: "4px" } }, sub) : null), h("div", { class: "row" }, actions));
+const suspendedNote = () => S.suspended ? h("div", { class: "panel usage full", style: { marginBottom: "14px" } }, h("b", { style: { fontWeight: 500 } }, "This workspace is suspended"), h("div", { class: "small muted" }, "Your cards don't open and new contacts aren't received. Please contact Wasla support to restore it.")) : null;
+const header = (title, sub, ...actions) => h("div", {}, suspendedNote(), h("div", { class: "hd" }, h("div", {}, h("h1", {}, title), sub ? h("p", { class: "muted small", style: { marginTop: "4px" } }, sub) : null), h("div", { class: "row" }, actions)));
 function openDrawer(...kids) { $("#drawer").replaceChildren(h("button", { class: "btn soft sm", style: { float: "right" }, onclick: closeDrawer }, "Close"), ...kids); $("#drawer").classList.add("on"); $("#scrim").classList.add("on"); }
 function closeDrawer() { $("#drawer").classList.remove("on"); $("#scrim").classList.remove("on"); }
 $("#scrim").onclick = closeDrawer;
@@ -231,7 +235,7 @@ async function home(v) {
           : usage.contacts >= 40 ? "You're close to the Free limit. Upgrade for unlimited contacts." : "Upgrade for up to 5 cards, your brand colours and logo, and unlimited contacts.")),
       h("button", { class: "btn dark sm", onclick: () => upgrade("contacts") }, "Upgrade")),
     h("div", { class: "ubar" }, h("i", { style: { width: Math.min(100, usage.contacts * 2) + "%" } }))) : null;
-  v.replaceChildren(usageBar,
+  v.replaceChildren(suspendedNote(), usageBar,
     h("div", { class: "top" },
       h("div", {}, h("div", { class: "hd", style: { marginBottom: "14px" } }, h("h1", {}, `Welcome in, ${card.first_name || "there"}`)),
         h("div", { class: "funnel" }, seg("f1", "Card views", views, 3), seg("f2", "Saved", saves, 2), seg("f3", "New contacts", leads, 4), seg("f4", "Followed up", followed, 2))),
@@ -856,6 +860,145 @@ async function team(v) {
       h("button", { class: "btn soft sm", onclick: async () => { await sb.from("invites").delete().eq("code", i.code); route(); } }, "Cancel"))))) : null);
 }
 
+// ---------------------------------------------------------------- platform owner console (Wasla admins only)
+const PLAN_LIST = ["free", "premium", "pro", "business", "enterprise"];
+const PLAN_CHIP = { free: "", premium: "sky", pro: "ok", business: "hot", enterprise: "yel", teams: "hot", odoo: "hot" };
+const planName = (p) => ({ free: "Free", premium: "Premium", pro: "Pro", business: "Business", enterprise: "Enterprise", teams: "Business", odoo: "Business" }[p] || p);
+const ago = (d) => { if (!d) return "Never"; const s = (Date.now() - new Date(d)) / 1000; if (s < 3600) return Math.max(1, Math.round(s / 60)) + " min ago"; if (s < 86400) return Math.round(s / 3600) + " h ago"; if (s < 86400 * 30) return Math.round(s / 86400) + " d ago"; return fmtDate(d); };
+const csvOf = (name, cols, rows) => { const esc = (x) => `"${String(x ?? "").replace(/"/g, '""')}"`;
+  download(name, URL.createObjectURL(new Blob(["\ufeff" + [cols.map((c) => c[0]).join(","), ...rows.map((r) => cols.map((c) => esc(c[1](r))).join(","))].join("\n")], { type: "text/csv" }))); };
+const OWNER_TABS = [["overview", "Overview"], ["workspaces", "Workspaces"], ["people", "People"], ["orders", "Orders"]];
+async function owner(v) {
+  if (!S.platform) { location.hash = "#home"; return; }
+  const q = new URLSearchParams(location.hash.split("?")[1] || ""); const tab = OWNER_TABS.some(([k]) => k === q.get("tab")) ? q.get("tab") : "overview";
+  const tabs = h("div", { class: "tabs sharetabs otabs" }, OWNER_TABS.map(([k, n]) => h("a", { href: appLink("#owner?tab=" + k), class: k === tab ? "on" : "" }, n)));
+  const body = h("div", {}, h("div", { class: "empty" }, h("span", { class: "spin" })));
+  v.replaceChildren(header("Wasla admin", "Everyone registered on Wasla, their workspaces and the website orders. Only Wasla admins see this."), tabs, body);
+  ({ overview: ownerOverview, workspaces: ownerOrgs, people: ownerPeople, orders: ownerOrders })[tab](body);
+}
+async function ownerOverview(el) {
+  const { data: o, error } = await sb.rpc("admin_overview"); if (error) return el.replaceChildren(h("p", {}, errMsg(error)));
+  const tile = (n, label, sub, href) => h(href ? "a" : "div", { class: "otile", href: href ? appLink(href) : null }, h("b", {}, String(n ?? 0)), h("span", {}, label), sub ? h("small", {}, sub) : null);
+  const days = []; for (let i = 29; i >= 0; i--) { const d = new Date(Date.now() - i * 864e5).toISOString().slice(0, 10); const r = (o.signups || []).find((x) => x.d === d); days.push({ d, n: r ? r.n : 0 }); }
+  const mx = Math.max(1, ...days.map((x) => x.n)), bp = o.by_plan || {}, tot = Math.max(1, o.orgs);
+  el.replaceChildren(
+    h("div", { class: "otiles" },
+      tile(o.users, "People registered", `+${o.users_7d} this week · +${o.users_30d} in 30 days`, "#owner?tab=people"),
+      tile(o.orgs, "Workspaces", `${o.paid} paying${o.suspended ? ` · ${o.suspended} suspended` : ""}`, "#owner?tab=workspaces"),
+      tile(o.cards, "Cards"), tile(o.contacts, "Contacts collected"), tile(o.views_30d, "Card views", "last 30 days"),
+      tile(o.orders_new, "New website orders", o.orders_new ? "waiting for a reply" : "all answered", "#owner?tab=orders")),
+    h("div", { class: "split2" },
+      h("div", { class: "panel" }, h("div", { class: "sec" }, "Sign-ups, last 30 days"),
+        h("div", { class: "obars" }, days.map((x) => h("i", { title: `${x.d}: ${x.n}`, style: { height: Math.max(3, (x.n / mx) * 100) + "%" } }))),
+        h("div", { class: "row small muted", style: { justifyContent: "space-between" } }, h("span", {}, fmtDate(days[0].d)), h("span", {}, "Today"))),
+      h("div", { class: "panel" }, h("div", { class: "sec" }, "Workspaces by plan"),
+        h("div", { class: "list" }, PLAN_LIST.map((p) => { const n = (bp[p] || 0) + (p === "business" ? (bp.teams || 0) + (bp.odoo || 0) : 0);
+          return h("div", { class: "oplan" }, h("span", { class: "chip " + PLAN_CHIP[p] }, planName(p)), h("div", { class: "ubar" }, h("i", { style: { width: (n / tot) * 100 + "%" } })), h("b", {}, String(n))); })))));
+}
+async function ownerOrgs(el) {
+  const { data, error } = await sb.rpc("admin_orgs"); if (error) return el.replaceChildren(h("p", {}, errMsg(error)));
+  const qi = h("input", { placeholder: "Search workspace or owner email…", style: { maxWidth: "320px" } });
+  const pf = h("select", { style: { maxWidth: "170px" } }, h("option", { value: "" }, "All plans"), PLAN_LIST.map((p) => h("option", { value: p }, planName(p))), h("option", { value: "suspended" }, "Suspended"));
+  const body = h("tbody"), count = h("span", { class: "small muted" }); let rows = data;
+  const draw = () => { const s = qi.value.toLowerCase();
+    rows = data.filter((o) => (!pf.value || (pf.value === "suspended" ? o.suspended_at : planName(o.plan) === planName(pf.value))) && (!s || [o.name, o.owner_email].join(" ").toLowerCase().includes(s)));
+    count.textContent = `${rows.length} workspace${rows.length === 1 ? "" : "s"}`;
+    body.replaceChildren(...rows.map((o) => h("tr", { class: "click", onclick: () => ownerOrg(o.id, draw) },
+      h("td", {}, h("b", { style: { fontWeight: 500 } }, o.name), h("div", { class: "small muted" }, o.owner_email || "—")),
+      h("td", {}, h("span", { class: "chip " + (PLAN_CHIP[o.plan] || "") }, planName(o.plan)), o.suspended_at ? h("span", { class: "chip warn", style: { marginLeft: "4px" } }, "Suspended") : null),
+      h("td", { class: "hide-m" }, String(o.members)), h("td", { class: "hide-m" }, String(o.cards)), h("td", { class: "hide-m" }, String(o.contacts)), h("td", { class: "hide-m" }, String(o.views_30d)),
+      h("td", { class: "small muted" }, ago(o.last_active)), h("td", { class: "hide-m small muted" }, fmtDate(o.created_at)))));
+  };
+  qi.oninput = pf.onchange = draw;
+  const exp = h("button", { class: "btn outline sm", onclick: () => csvOf("wasla-workspaces.csv", [["Workspace", (o) => o.name], ["Owner", (o) => o.owner_email], ["Plan", (o) => planName(o.plan)], ["Seats", (o) => o.seats], ["People", (o) => o.members], ["Cards", (o) => o.cards], ["Contacts", (o) => o.contacts], ["Views 30d", (o) => o.views_30d], ["Suspended", (o) => (o.suspended_at ? "yes" : "")], ["Last active", (o) => o.last_active], ["Created", (o) => o.created_at]], rows) }, "Export CSV");
+  el.replaceChildren(h("div", { class: "row", style: { marginBottom: "12px" } }, qi, pf, count, h("div", { class: "grow" }), exp),
+    h("div", { class: "panel", style: { padding: "6px 10px", overflowX: "auto" } }, h("table", {}, h("thead", {}, h("tr", {}, ["Workspace", "Plan", "People", "Cards", "Contacts", "Views 30d", "Last active", "Created"].map((x, i) => h("th", { class: [2, 3, 4, 5, 7].includes(i) ? "hide-m" : "" }, x)))), body)));
+  draw();
+  const open = new URLSearchParams(location.hash.split("?")[1] || "").get("org"); if (open) ownerOrg(open, draw);
+}
+async function ownerOrg(id, redraw) {
+  const { data: d, error } = await sb.rpc("admin_org", { p_org: id }); if (error) return toast(errMsg(error)); const o = d.org; if (!o) return toast("Workspace not found");
+  const refresh = async () => { const { data } = await sb.rpc("admin_orgs"); const fresh = (data || []).find((x) => x.id === id); return fresh; };
+  const plan = h("select", {}, PLAN_LIST.map((p) => h("option", { value: p, selected: planName(o.plan) === planName(p) }, planName(p))));
+  const seats = h("input", { type: "number", min: 1, max: 5000, value: o.seats });
+  const note = h("textarea", { rows: 3, placeholder: "Private note, e.g. paid by bank transfer until 31 Dec" }, o.admin_note || "");
+  const after = async (msg) => { toast(msg); redraw && route(); ownerOrg(id, redraw); };
+  const savePlan = async () => { const { error } = await sb.rpc("admin_set_plan", { p_org: id, p_plan: plan.value, p_seats: +seats.value || 1 }); if (error) return toast(errMsg(error)); after(`Plan changed to ${planName(plan.value)}`); };
+  const suspend = async () => { const on = !o.suspended_at;
+    if (!confirm(on ? `Suspend "${o.name}"? Their cards stop opening and new contacts are refused until you restore it.` : `Restore "${o.name}"? Their cards open again.`)) return;
+    const { error } = await sb.rpc("admin_suspend", { p_org: id, p_on: on, p_note: note.value }); if (error) return toast(errMsg(error)); after(on ? "Workspace suspended" : "Workspace restored"); };
+  const kv = (k, val) => h("div", { class: "li" }, h("div", { class: "t" }, h("span", {}, k), h("b", { style: { whiteSpace: "normal" } }, val)));
+  openDrawer(h("div", { class: "form", style: { marginTop: "48px" } },
+    h("h2", {}, o.name), h("p", { class: "muted" }, `Created ${fmtDate(o.created_at)}`, o.suspended_at ? h("span", { class: "chip warn", style: { marginLeft: "8px" } }, `Suspended ${fmtDate(o.suspended_at)}`) : null),
+    h("div", { class: "list" }, kv("Plan", `${planName(o.plan)} · ${o.seats} seat${o.seats === 1 ? "" : "s"}`), kv("Contacts", `${d.contacts}${o.missed_contacts ? ` (+${o.missed_contacts} missed on Free)` : ""}`), kv("Events", String(d.events))),
+    h("div", { class: "sec" }, "Change plan"),
+    h("div", { class: "two" }, h("label", { class: "f" }, "Plan", plan), h("label", { class: "f" }, "Seats", seats)),
+    h("p", { class: "small muted" }, "Use this after a customer pays you outside the app, or to give a free upgrade. Business needs at least 5 seats."),
+    h("button", { class: "btn dark sm", onclick: savePlan }, "Save plan"),
+    h("div", { class: "sec" }, `People (${d.members.length})`),
+    h("div", { class: "list" }, d.members.map((m) => h("div", { class: "li" }, h("div", { class: "av" }, initials(m.name || m.email)), h("div", { class: "t" }, h("b", {}, m.name || m.email), h("span", {}, `${m.name ? m.email + " · " : ""}last sign-in ${ago(m.last_sign_in)}`)), h("span", { class: "chip" + (m.role === "owner" ? " ok" : "") }, m.role),
+      h("a", { class: "btn soft sm", href: `mailto:${m.email}` }, "Email")))),
+    h("div", { class: "sec" }, `Cards (${d.cards.length})`),
+    h("div", { class: "list" }, d.cards.length ? d.cards.map((c) => h("div", { class: "li" }, h("div", { class: "t" }, h("b", {}, c.name || c.slug), h("span", {}, `/c/${c.slug} · ${c.views} views${c.published ? "" : " · hidden"}`)), h("a", { class: "btn soft sm", href: cardUrl(c.slug), target: "_blank", rel: "noopener" }, "Open"))) : h("p", { class: "small muted" }, "No cards yet.")),
+    h("div", { class: "sec" }, "Admin note"), note,
+    h("div", { class: "row" }, h("button", { class: "btn soft sm", onclick: async () => { const { error } = await sb.rpc("admin_set_note", { p_org: id, p_note: note.value }); toast(error ? errMsg(error) : "Note saved"); } }, "Save note"),
+      h("button", { class: "btn " + (o.suspended_at ? "dark" : "danger") + " sm", onclick: suspend }, o.suspended_at ? "Restore workspace" : "Suspend workspace"))));
+}
+async function ownerPeople(el) {
+  const { data, error } = await sb.rpc("admin_users"); if (error) return el.replaceChildren(h("p", {}, errMsg(error)));
+  const qi = h("input", { placeholder: "Search name, email or workspace…", style: { maxWidth: "320px" } });
+  const via = h("select", { style: { maxWidth: "170px" } }, h("option", { value: "" }, "Any sign-in"), ["email", "google", "azure", "apple"].map((p) => h("option", { value: p }, { email: "Email", google: "Google", azure: "Microsoft", apple: "Apple" }[p])), h("option", { value: "none" }, "No workspace yet"));
+  const body = h("tbody"), count = h("span", { class: "small muted" }); let rows = data;
+  const VIA = { email: "Email", google: "Google", azure: "Microsoft", apple: "Apple" };
+  const draw = () => { const s = qi.value.toLowerCase();
+    rows = data.filter((u) => (!via.value || (via.value === "none" ? !u.workspaces.length : u.provider === via.value)) && (!s || [u.email, u.name, ...u.workspaces.map((w) => w.name)].join(" ").toLowerCase().includes(s)));
+    count.textContent = `${rows.length} ${rows.length === 1 ? "person" : "people"}`;
+    body.replaceChildren(...rows.map((u) => h("tr", { class: "click", onclick: () => ownerPerson(u) },
+      h("td", {}, h("b", { style: { fontWeight: 500 } }, u.name || u.email), u.is_admin ? h("span", { class: "chip ok", style: { marginLeft: "6px" } }, "Wasla admin") : null, h("div", { class: "small muted" }, u.name ? u.email : "")),
+      h("td", {}, u.workspaces.length ? u.workspaces.map((w) => h("div", { class: "small" }, `${w.name} `, h("span", { class: "muted" }, `· ${w.role} · ${planName(w.plan)}`))) : h("span", { class: "small muted" }, "No workspace yet")),
+      h("td", { class: "hide-m small" }, VIA[u.provider] || u.provider), h("td", { class: "hide-m small muted" }, fmtDate(u.created_at)), h("td", { class: "small muted" }, ago(u.last_sign_in_at)))));
+  };
+  qi.oninput = via.onchange = draw;
+  const exp = h("button", { class: "btn outline sm", onclick: () => csvOf("wasla-people.csv", [["Name", (u) => u.name], ["Email", (u) => u.email], ["Sign-in", (u) => VIA[u.provider] || u.provider], ["Workspaces", (u) => u.workspaces.map((w) => `${w.name} (${w.role}, ${planName(w.plan)})`).join("; ")], ["Joined", (u) => u.created_at], ["Last sign-in", (u) => u.last_sign_in_at]], rows) }, "Export CSV");
+  el.replaceChildren(h("div", { class: "row", style: { marginBottom: "12px" } }, qi, via, count, h("div", { class: "grow" }), exp),
+    h("div", { class: "panel", style: { padding: "6px 10px", overflowX: "auto" } }, h("table", {}, h("thead", {}, h("tr", {}, ["Person", "Workspace", "Signs in with", "Joined", "Last sign-in"].map((x, i) => h("th", { class: i === 2 || i === 3 ? "hide-m" : "" }, x)))), body)));
+  draw();
+}
+function ownerPerson(u) {
+  const toggle = async () => { if (!confirm(u.is_admin ? `Remove ${u.email} as a Wasla admin?` : `Make ${u.email} a Wasla admin? They will see every person, workspace and order on Wasla.`)) return;
+    const { error } = await sb.rpc("admin_grant", { p_email: u.email, p_on: !u.is_admin }); if (error) return toast(errMsg(error) === "cannot_remove_self" ? "You can't remove yourself." : errMsg(error)); toast("Saved"); route(); };
+  openDrawer(h("div", { class: "form", style: { marginTop: "48px" } },
+    h("h2", {}, u.name || u.email), h("p", { class: "muted" }, u.email),
+    h("div", { class: "list" },
+      h("div", { class: "li" }, h("div", { class: "t" }, h("span", {}, "Joined"), h("b", {}, fmtDate(u.created_at)))),
+      h("div", { class: "li" }, h("div", { class: "t" }, h("span", {}, "Last sign-in"), h("b", {}, ago(u.last_sign_in_at))))),
+    h("div", { class: "sec" }, "Workspaces"),
+    h("div", { class: "list" }, u.workspaces.length ? u.workspaces.map((w) => h("div", { class: "li" }, h("div", { class: "t" }, h("b", {}, w.name), h("span", {}, `${w.role} · ${planName(w.plan)}`)),
+      h("a", { class: "btn soft sm", href: appLink(`#owner?tab=workspaces&org=${w.id}`) }, "Manage"))) : h("p", { class: "small muted" }, "Signed up but hasn't created a workspace yet.")),
+    h("div", { class: "row" }, h("a", { class: "btn soft sm", href: `mailto:${u.email}` }, "Email them"),
+      h("button", { class: "btn " + (u.is_admin ? "danger" : "outline") + " sm", onclick: toggle }, u.is_admin ? "Remove Wasla admin" : "Make Wasla admin"))));
+}
+async function ownerOrders(el) {
+  const { data, error } = await sb.rpc("admin_inquiries"); if (error) return el.replaceChildren(h("p", {}, errMsg(error)));
+  const ST = { new: ["New", "yel"], contacted: ["Contacted", "sky"], won: ["Won", "ok"], lost: ["Lost", "warn"] };
+  const sf = h("select", { style: { maxWidth: "170px" } }, h("option", { value: "" }, "All statuses"), Object.entries(ST).map(([k, [l]]) => h("option", { value: k }, l)));
+  const list = h("div", { class: "list olist" });
+  const what = (i) => [i.plan === "nfc" ? "NFC cards" : i.plan ? planName(i.plan === "ent" ? "enterprise" : i.plan) : { demo: "Demo request", question: "Question" }[i.kind] || "Order",
+    i.plan && i.plan !== "nfc" && i.billing ? i.billing : "", i.seats > 1 ? `${i.seats} people` : "", i.nfc_qty ? `${i.nfc_qty} NFC card${i.nfc_qty === 1 ? "" : "s"}` : ""].filter(Boolean).join(" · ");
+  const draw = () => list.replaceChildren(...(data.filter((i) => !sf.value || i.status === sf.value).map((i) => {
+    const s = h("select", { style: { maxWidth: "140px" } }, Object.entries(ST).map(([k, [l]]) => h("option", { value: k, selected: i.status === k }, l)));
+    s.onchange = async () => { const { error } = await sb.rpc("admin_inquiry_status", { p_id: i.id, p_status: s.value }); if (error) return toast(errMsg(error)); i.status = s.value; toast("Saved"); };
+    return h("div", { class: "li", style: { alignItems: "flex-start" } },
+      h("div", { class: "t" }, h("b", {}, `${i.name}${i.company ? " · " + i.company : ""}`), h("span", {}, `${what(i)} · ${fmtDate(i.created_at)}`),
+        i.message ? h("span", { style: { whiteSpace: "normal", color: "var(--ink)" } }, i.message) : null,
+        h("span", {}, i.email ? h("a", { href: `mailto:${i.email}` }, i.email) : null, i.email && i.phone ? " · " : "", i.phone ? h("a", { href: waLink(i.phone) || `tel:${i.phone}`, target: "_blank", rel: "noopener" }, i.phone) : null)),
+      h("span", { class: "chip " + ST[i.status][1] }, ST[i.status][0]), s); })));
+  sf.onchange = draw;
+  el.replaceChildren(h("div", { class: "row", style: { marginBottom: "12px" } }, sf, h("span", { class: "small muted" }, `${data.length} order${data.length === 1 ? "" : "s"} and enquiries from waslacard.com`)),
+    data.length ? h("div", { class: "panel" }, list) : h("div", { class: "panel empty" }, "No orders from the website yet."));
+  draw();
+}
+
 // ---------------------------------------------------------------- events
 async function events(v) {
   if (rank() < 3) return v.replaceChildren(header("Events", "Tag every contact with the event, show your hall and stand on cards, and see results per event."), h("div", { class: "panel upsell", style: { maxWidth: "620px" } }, lockBadge("events"), h("h2", {}, "Available on the Business plan"), h("p", { class: "muted" }, "Tag every contact with the event, show your hall and stand on cards, and see results per event."), h("div", { class: "row" }, h("button", { class: "btn dark", onclick: () => upgrade("events") }, "See what Business includes"))));
@@ -911,7 +1054,7 @@ async function settings(v) {
     ["pro", "Pro", "AED 39/mo", "For individuals", "Follow-up templates, exports, Odoo CRM, Zapier/Make/n8n webhooks"],
     ["business", "Business", "AED 20/person/mo", "For teams", "Team cards, company branding, events, team dashboard — from 5 people"],
     ["enterprise", "Enterprise", "Custom", "For organisations", "Volume pricing, Odoo set up for you, onboarding, NFC printing"]];
-  v.replaceChildren(header("Settings", S.org.name),
+  v.replaceChildren(header("Settings", S.org.name, S.platform ? h("a", { class: "btn dark sm", href: appLink("#owner") }, "Wasla admin") : null),
     h("div", { class: "grid g2", style: { alignItems: "start" } },
       h("div", { class: "form" },
         h("div", { class: "panel form" }, h("div", { class: "sec" }, "Company"), h("label", { class: "f" }, "Name", nameIn),
