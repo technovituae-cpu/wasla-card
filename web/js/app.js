@@ -45,7 +45,7 @@ function upgrade(need) {
     h("a", { class: "btn dark", href: `https://waslacard.com/?plan=${plan}#order`, target: "_blank", rel: "noopener" }, `Upgrade to ${name}`),
     h("a", { class: "btn soft", href: "https://waslacard.com/#pricing", target: "_blank", rel: "noopener" }, "Compare plans")));
 }
-const errMsg = (e) => { const m = /^upgrade_required:(\w+)/.exec(e?.message || ""); if (m) { upgrade(m[1]); return `That needs the ${PLAN_NAME[(NEED[m[1]] || NEED.cards)[0]]} plan.`; } return ({ slug_taken: "That link is taken — try another.", invite_invalid: "This invite link has expired or was already used.", no_seats: "This team has no free seats. Ask the owner to add one.", "not signed in": "Please sign in again." }[e?.message] || e?.message || "Something went wrong."); };
+const errMsg = (e) => { if (e?.code === "weak_password" || /password should/i.test(e?.message || "")) return "Use at least 8 characters with letters and numbers."; const m = /^upgrade_required:(\w+)/.exec(e?.message || ""); if (m) { upgrade(m[1]); return `That needs the ${PLAN_NAME[(NEED[m[1]] || NEED.cards)[0]]} plan.`; } return ({ slug_taken: "That link is taken — try another.", invite_invalid: "This invite link has expired or was already used.", no_seats: "This team has no free seats. Ask the owner to add one.", "not signed in": "Please sign in again." }[e?.message] || e?.message || "Something went wrong."); };
 
 // In-app links ("#leads") must switch views, not follow the page's <base> to the landing page.
 document.addEventListener("click", (e) => {
@@ -65,9 +65,17 @@ sb.auth.onAuthStateChange((ev, session) => {
 });
 (async () => { const { data } = await sb.auth.getSession(); data.session ? boot(data.session) : authView(); })();
 
+function offline(retry, e) {
+  app().replaceChildren(h("div", { class: "auth" }, h("div", { class: "panel", style: { maxWidth: "420px", textAlign: "center", padding: "30px" } },
+    h("h2", { style: { margin: "0 0 8px" } }, "Can't reach Wasla right now"),
+    h("p", { class: "muted" }, /fetch|network|timeout/i.test(e?.message || "") ? "Check your internet connection, then try again." : "Something went wrong on our side. Please try again in a moment."),
+    h("button", { class: "btn dark", style: { marginTop: "14px" }, onclick: retry }, "Try again"))));
+}
 async function boot(session) {
   S.user = session.user;
-  const { data: mem } = await sb.from("members").select("org_id, role, orgs(*)").eq("user_id", S.user.id).limit(1);
+  const { data: mem, error: memErr } = await sb.from("members").select("org_id, role, orgs(*)").eq("user_id", S.user.id).limit(1);
+  // A failed request is not the same as "no workspace yet": never send a signed-in person to set-up because the network dropped.
+  if (memErr) return offline(() => boot(session), memErr);
   if (!mem?.length) return onboard();
   S.org = mem[0].orgs; S.role = mem[0].role;
   const [{ data: card }, { data: st }, { data: ev }, { data: pa }, { data: os }] = await Promise.all([
@@ -96,7 +104,7 @@ if (PREFILL.ref) try { localStorage.setItem("wl-ref", PREFILL.ref); } catch {}
 function authView(mode = joinCode || location.hash === "#signup" || QS.has("signup") ? "up" : "in") {
   const err = h("div", { class: "small", style: { color: "var(--bad)" }, hidden: true });
   const email = h("input", { type: "email", autocomplete: "email", required: true, placeholder: "you@company.com", value: PREFILL.email || null });
-  const pass = h("input", { type: "password", autocomplete: mode === "up" ? "new-password" : "current-password", required: true, minlength: 8, placeholder: "At least 8 characters" });
+  const pass = h("input", { type: "password", autocomplete: mode === "up" ? "new-password" : "current-password", required: true, minlength: 8, placeholder: mode === "up" ? "8+ characters, letters and numbers" : "Your password" });
   const btn = h("button", { class: "btn dark", type: "submit" }, mode === "up" ? "Create account" : "Sign in");
   const f = h("form", { class: "form" },
     h("label", { class: "f" }, "Work email", email), h("label", { class: "f" }, "Password", pass), err, btn,
@@ -341,7 +349,8 @@ async function cardView(v) {
         const W = 1500, H = 750, cv = document.createElement("canvas"); cv.width = W; cv.height = H;
         const s = Math.max(W / img.naturalWidth, H / img.naturalHeight), w = img.naturalWidth * s, hh = img.naturalHeight * s;
         cv.getContext("2d").drawImage(img, (W - w) / 2, (H - hh) / 2, w, hh);
-        path = `${S.org.id}/${c.id}/cover-${Date.now()}.jpg`; blobs = [[path, await toBlob(cv), "image/jpeg"]];
+        const webp = await toBlob(cv, "image/webp", 0.82), ok = webp && webp.type === "image/webp";
+        path = `${S.org.id}/${c.id}/cover-${Date.now()}.${ok ? "webp" : "jpg"}`; blobs = [[path, ok ? webp : await toBlob(cv), ok ? "image/webp" : "image/jpeg"]];
       }
       for (const [p, b, type] of blobs) { const { error } = await sb.storage.from("photos").upload(p, b, { contentType: type, upsert: true }); if (error) throw error; }
       const old = D[k]; bust = Date.now(); set(k, path, true);
@@ -789,26 +798,28 @@ function afterSave(wrap, l) {
 
 // ---------------------------------------------------------------- leads
 async function leads(v) {
-  const { data, error } = await sb.from("leads").select("*").eq("org_id", S.org.id).order("created_at", { ascending: false }).limit(1000);
+  const { data, error } = await sb.from("leads").select("id,first_name,last_name,company,title,phone,phone2,email,website,interests,notes,source,status,odoo_id,created_at").eq("org_id", S.org.id).order("created_at", { ascending: false }).limit(1000);
   if (error) return v.replaceChildren(h("p", {}, errMsg(error)));
   let rows = data; const q = h("input", { placeholder: "Search name, company, email…", style: { maxWidth: "320px" } });
   const st = h("select", { style: { maxWidth: "160px" } }, h("option", { value: "" }, "All statuses"), Object.entries(STATUS).map(([k, [l]]) => h("option", { value: k }, l)));
-  const body = h("tbody"); const count = h("span", { class: "small muted" });
-  const draw = () => {
+  const body = h("tbody"); const count = h("span", { class: "small muted" }); const PAGE = 50; let shown = PAGE;
+  const more = h("button", { class: "btn soft sm", style: { margin: "12px auto 4px", display: "none" }, onclick: () => { shown += PAGE; draw(true); } });
+  const draw = (keep) => { if (keep !== true) shown = PAGE;
     const s = q.value.toLowerCase(); rows = data.filter((l) => (!st.value || l.status === st.value) && (!s || [l.first_name, l.last_name, l.company, l.email, l.phone].join(" ").toLowerCase().includes(s)));
     count.textContent = `${rows.length} contact${rows.length === 1 ? "" : "s"}`;
-    body.replaceChildren(...rows.map((l) => { const [sl, cls] = STATUS[l.status] || STATUS.new; return h("tr", { class: "click", onclick: () => openLead(l.id, (u) => { Object.assign(l, u); draw(); }) },
+    more.style.display = rows.length > shown ? "block" : "none"; more.textContent = `Show more (${rows.length - shown} left)`;
+    body.replaceChildren(...rows.slice(0, shown).map((l) => { const [sl, cls] = STATUS[l.status] || STATUS.new; return h("tr", { class: "click", onclick: () => openLead(l.id, (u) => { Object.assign(l, u); draw(); }) },
       h("td", {}, h("b", { style: { fontWeight: 500 } }, `${l.first_name} ${l.last_name}`.trim() || "—"), h("div", { class: "small muted" }, l.title)),
       h("td", {}, l.company), h("td", { class: "hide-m" }, l.phone || l.email), h("td", { class: "hide-m" }, { swap: "Sent details", scan: "Scanned", qr: "QR", manual: "Added" }[l.source]),
       h("td", {}, h("span", { class: "chip " + cls }, sl), l.odoo_id ? h("span", { class: "chip ok", style: { marginLeft: "4px" } }, "Odoo") : null), h("td", { class: "hide-m small muted" }, fmtDate(l.created_at))); }));
   };
-  q.oninput = st.onchange = draw;
+  let qt; q.oninput = () => { clearTimeout(qt); qt = setTimeout(draw, 200); }; st.onchange = draw;
   const csv = () => { const cols = ["first_name", "last_name", "company", "title", "phone", "phone2", "email", "website", "interests", "notes", "source", "status", "created_at"];
     const esc = (x) => `"${String(Array.isArray(x) ? x.join("; ") : x ?? "").replace(/"/g, '""')}"`;
     download("wasla-contacts.csv", URL.createObjectURL(new Blob(["﻿" + [cols.join(","), ...rows.map((r) => cols.map((c) => esc(r[c])).join(","))].join("\n")], { type: "text/csv" }))); };
   v.replaceChildren(header("Contacts", isAdmin() ? "Everyone your team met" : "People you met", h("button", { class: "btn outline sm", onclick: () => (rank() < 2 ? upgrade("export") : csv()) }, rank() < 2 ? lockBadge("export") : null, " Export CSV"), h("a", { class: "btn dark sm", href: appLink("#scan") }, "Add")),
     h("div", { class: "row", style: { marginBottom: "12px" } }, q, st, count),
-    data.length ? h("div", { class: "panel", style: { padding: "6px 10px", overflowX: "auto" } }, h("table", {}, h("thead", {}, h("tr", {}, ["Name", "Company", "Contact", "How", "Status", "Date"].map((x, i) => h("th", { class: i === 2 || i === 3 || i === 5 ? "hide-m" : "" }, x)))), body))
+    data.length ? h("div", { class: "panel", style: { padding: "6px 10px", overflowX: "auto" } }, h("table", {}, h("thead", {}, h("tr", {}, ["Name", "Company", "Contact", "How", "Status", "Date"].map((x, i) => h("th", { class: i === 2 || i === 3 || i === 5 ? "hide-m" : "" }, x)))), body), more)
       : h("div", { class: "panel empty" }, "No contacts yet. Share your card, or scan a paper card."));
   draw();
 }

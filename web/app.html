@@ -10,8 +10,15 @@
 <link rel="apple-touch-icon" href="assets/apple-touch-icon.png?v=2">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="apple-mobile-web-app-capable" content="yes">
+<link rel="modulepreload" href="js/app.js?v=27">
+<link rel="modulepreload" href="js/lib.js?v=17">
+<link rel="modulepreload" href="js/supabase.js?v=2.120.0">
+<link rel="modulepreload" href="js/config.js?v=16">
+<link rel="modulepreload" href="js/fields.js?v=1">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Geist:wght@200;300;400;500;600&family=Readex+Pro:wght@300;400;500&display=swap" rel="stylesheet">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@200;300;400;500;600&family=Readex+Pro:wght@300;400;500&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+<noscript><link href="https://fonts.googleapis.com/css2?family=Geist:wght@200;300;400;500;600&family=Readex+Pro:wght@300;400;500&display=swap" rel="stylesheet"></noscript>
 <link rel="stylesheet" href="assets/wasla.css?v=16">
 <style>
 body{min-height:100vh}
@@ -319,13 +326,19 @@ a.otile:hover{border-color:#5868ff;transform:translateY(-2px)}
 .olist .li .t span{white-space:normal}
 @media(max-width:760px){.otiles{grid-template-columns:1fr 1fr}.split2{grid-template-columns:1fr}.otile b{font-size:26px}
  .otabs a{padding:9px 12px;font-size:13.5px}.olist .li{flex-wrap:wrap}.olist .li .t{flex:1 1 100%}}
+
+.bootsk{max-width:1100px;margin:0 auto;padding:22px 18px;display:grid;gap:16px}
+.bootsk i{display:block;border-radius:18px;background:linear-gradient(90deg,#e9eaef 25%,#f3f4f7 50%,#e9eaef 75%);background-size:200% 100%;animation:bsk 1.2s linear infinite}
+.bootsk .b-bar{height:54px;border-radius:999px}.bootsk .b-h{height:40px;width:38%;margin-top:18px}
+.bootsk .b-row{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}.bootsk .b-row i{height:110px}.bootsk .b-panel{height:260px}
+@keyframes bsk{to{background-position:-200% 0}}
 </style>
 </head>
 <body>
 <div class="bgfx" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
-<div id="app"><div class="auth"><span class="spin"></span></div></div>
+<div id="app"><div class="bootsk" aria-label="Loading"><i class="b-bar"></i><i class="b-h"></i><div class="b-row"><i></i><i></i><i></i></div><i class="b-panel"></i></div></div>
 <div class="scrim" id="scrim"></div><aside class="drawer" id="drawer"></aside>
-<script src="js/qrcode.js?v=16"></script>
-<script type="module" src="js/app.js?v=26"></script>
+<script defer src="js/qrcode.js?v=16"></script>
+<script type="module" src="js/app.js?v=27"></script>
 </body>
 </html>

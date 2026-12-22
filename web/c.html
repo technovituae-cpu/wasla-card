@@ -8,8 +8,14 @@
 <meta name="theme-color" content="#fbf8f4">
 <link rel="icon" href="assets/favicon.png?v=2">
 <link rel="apple-touch-icon" href="assets/apple-touch-icon.png?v=2">
+<link rel="modulepreload" href="js/lib.js?v=17">
+<link rel="modulepreload" href="js/supabase.js?v=2.120.0">
+<link rel="modulepreload" href="js/config.js?v=16">
+<link rel="modulepreload" href="js/fields.js?v=1">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Geist:wght@300;400;500;600&family=Readex+Pro:wght@300;400;500;600&display=swap" rel="stylesheet">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@300;400;500;600&family=Readex+Pro:wght@300;400;500;600&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+<noscript><link href="https://fonts.googleapis.com/css2?family=Geist:wght@300;400;500;600&family=Readex+Pro:wght@300;400;500;600&display=swap" rel="stylesheet"></noscript>
 <link rel="stylesheet" href="assets/wasla.css?v=9">
 <style>
 body{padding:calc(14px + env(safe-area-inset-top)) 0 calc(28px + env(safe-area-inset-bottom))}
@@ -134,12 +140,19 @@ html[dir=rtl] .banner .av{margin:-66px 16px 0 0}
 .centered .rows{text-align:start}
 html.pv .qrfab{display:none}
 .center{min-height:80vh;display:grid;place-items:center;text-align:center;padding:24px}
+
+.skel{width:min(420px,92vw);display:grid;gap:12px;justify-items:center;padding:0 0 30px}
+.skel i{display:block;border-radius:14px;background:linear-gradient(90deg,#ecedf1 25%,#f5f6f8 50%,#ecedf1 75%);background-size:200% 100%;animation:skel 1.2s linear infinite}
+.skel .s-cover{width:100%;height:150px;border-radius:22px}.skel .s-av{width:104px;height:104px;border-radius:50%;margin-top:-64px;border:4px solid #fff}
+.skel .s-l{height:14px}.skel .w60{width:60%;height:20px}.skel .w40{width:40%}.skel .w80{width:80%}.skel .w70{width:70%}.skel .w75{width:75%}
+.skel .s-btn{width:100%;height:50px;border-radius:999px;margin:6px 0}
+@keyframes skel{to{background-position:-200% 0}}
 </style>
 </head>
 <body>
 <div class="bgfx" aria-hidden="true"><i></i><i></i><i></i></div>
-<div id="root" class="center"><span class="spin"></span></div>
-<script src="js/qrcode.js?v=9"></script>
+<div id="root" class="center"><div class="skel" aria-label="Loading card"><i class="s-cover"></i><i class="s-av"></i><i class="s-l w60"></i><i class="s-l w40"></i><i class="s-btn"></i><i class="s-l w80"></i><i class="s-l w70"></i><i class="s-l w75"></i></div></div>
+<script defer src="js/qrcode.js?v=9"></script>
 <script type="module">
 import { cardLink, appLink, sb, FN, photoUrl, h, $, $$, toast, waLink, digits, qrSvg, qrPng, download } from "./js/lib.js?v=17";
 import { icon as fIcon, FIELD, linkHref, linkText } from "./js/fields.js?v=1";
