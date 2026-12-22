@@ -2,7 +2,7 @@
 //   {lead_id}            -> creates the lead in the organisation's Odoo CRM (crm.lead), tags it, stores the Odoo id
 //   {test: true, org_id} -> checks the Odoo connection only
 // Odoo URL, database and login are in org_settings; the API key is in org_secrets (never sent to browsers).
-import { admin, asUser, cors, json } from "../_shared/util.ts";
+import { admin, asUser, cors, json, serve } from "../_shared/util.ts";
 
 async function rpc(url: string, service: string, method: string, args: unknown[]) {
   const r = await fetch(url.replace(/\/+$/, "") + "/jsonrpc", {
@@ -14,7 +14,7 @@ async function rpc(url: string, service: string, method: string, args: unknown[]
   return j.result;
 }
 
-Deno.serve(async (req) => {
+serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: cors });
   const user = asUser(req);
   const { data: { user: me } } = await user.auth.getUser();

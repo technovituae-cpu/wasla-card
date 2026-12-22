@@ -3,14 +3,14 @@
 // Without them it answers 501 and the app hides the "Add to Apple Wallet" button.
 import forge from "npm:node-forge@1.3.1";
 import JSZip from "npm:jszip@3.10.1";
-import { admin, cors, json, publicPhotoUrl } from "../_shared/util.ts";
+import { admin, cors, json, publicPhotoUrl, serve } from "../_shared/util.ts";
 import { ICONS } from "./icons.ts";
 
 const env = (k: string) => Deno.env.get(k) ?? "";
 const sha1 = (u8: Uint8Array) => { const md = forge.md.sha1.create(); md.update(forge.util.binary.raw.encode(u8)); return md.digest().toHex(); };
 const fromB64 = (s: string) => Uint8Array.from(atob(s), (c) => c.charCodeAt(0));
 
-Deno.serve(async (req) => {
+serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: cors });
   if (!env("PASS_TYPE_ID") || !env("APPLE_TEAM_ID") || !env("PASS_CERT_PEM") || !env("PASS_KEY_PEM") || !env("WWDR_PEM"))
     return json({ error: "wallet_not_configured" }, 501);

@@ -1,9 +1,9 @@
 // POST /functions/v1/enhance  (signed-in users)  body: multipart "image"
 // Removes the photo background with Photoroom and returns a transparent PNG.
 // Needs the secret PHOTOROOM_API_KEY. Without it, answers 501 and the app keeps the original photo.
-import { asUser, cors, json } from "../_shared/util.ts";
+import { asUser, cors, json, serve } from "../_shared/util.ts";
 
-Deno.serve(async (req) => {
+serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: cors });
   if (req.method === "GET") return new Response(null, { status: Deno.env.get("PHOTOROOM_API_KEY") ? 204 : 501, headers: cors });
   const { data: { user } } = await asUser(req).auth.getUser();

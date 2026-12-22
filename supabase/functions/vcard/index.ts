@@ -1,5 +1,5 @@
 // GET /functions/v1/vcard?slug=abdelrahman  -> the card as a .vcf contact file (public, no login).
-import { admin, cors, publicPhotoUrl } from "../_shared/util.ts";
+import { admin, cors, publicPhotoUrl, serve } from "../_shared/util.ts";
 
 const esc = (s = "") => s.replace(/\\/g, "\\\\").replace(/,/g, "\\,").replace(/;/g, "\\;").replace(/\n/g, "\\n");
 function fold(line: string) {
@@ -13,7 +13,7 @@ function fold(line: string) {
 }
 const b64 = (u8: Uint8Array) => { let s = ""; for (let i = 0; i < u8.length; i += 0x8000) s += String.fromCharCode(...u8.subarray(i, i + 0x8000)); return btoa(s); };
 
-Deno.serve(async (req) => {
+serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: cors });
   const slug = new URL(req.url).searchParams.get("slug") ?? "";
   const db = admin();
