@@ -12,10 +12,12 @@
 <link rel="icon" href="assets/favicon.png?v=2">
 <link rel="apple-touch-icon" href="assets/apple-touch-icon.png?v=2">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Geist:wght@200;300;400;500;600&family=Readex+Pro:wght@300;400;500;600&display=swap" rel="stylesheet">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@200;300;400;500;600&family=Readex+Pro:wght@300;400;500;600&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+<noscript><link href="https://fonts.googleapis.com/css2?family=Geist:wght@200;300;400;500;600&family=Readex+Pro:wght@300;400;500;600&display=swap" rel="stylesheet"></noscript>
 <link rel="stylesheet" href="assets/wasla.css?v=9">
 <style>
-:root{--bg:#f1f2f5;--ink:#16171b;--muted:#6b6e78;--line:#e2e3e8;--card:#fff;
+:root{--bg:#f1f2f5;--ink:#16171b;--muted:#585b65;--line:#e2e3e8;--card:#fff;
 --holo:linear-gradient(115deg,#1f3dff 0%,#5868ff 18%,#a98bff 34%,#ffb3e0 50%,#ff7a45 64%,#ffc4e6 74%,#4f86ff 88%,#1f3dff 100%);
 --orb:radial-gradient(circle at 34% 28%,#fff 0,#ffe3f3 14%,#b9a2ff 38%,#3a5bff 68%,#0d1440 100%)}
 html{background:var(--bg);scroll-behavior:smooth}
@@ -314,7 +316,7 @@ html[dir=rtl] .wp{right:auto;left:clamp(20px,5vw,70px)}
   <a class="brand" href="#top"><img src="assets/mark.svg?v=2" alt="">wasla</a>
   <button class="menupill" id="menuBtn" type="button" aria-expanded="false" aria-controls="menuLinks"><i></i><span data-t="menu">Menu</span></button>
   <nav class="links linkpill" id="menuLinks"><a href="#how" data-t="nav_how">How it works</a><a href="#features" data-t="nav_feat">Features</a><a href="#teams" data-t="nav_teams">For teams</a><a href="#pricing" data-t="nav_price">Pricing</a><a href="#faq" data-t="nav_faq">FAQ</a></nav>
-  <div class="acts"><button class="lang" id="lang" type="button">العربية</button><a class="btn sm soft hide-s" href="app.html" data-t="signin">Sign in</a><a class="ctapill" href="#pricing"><span class="dot"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="#fff" stroke-width="2"><path d="M12 3 21 12 12 21 3 12z"/><circle cx="12" cy="12" r="2.2" fill="#fff" stroke="none"/></svg></span><span data-t="get">Get Wasla</span></a></div>
+  <div class="acts"><button class="lang" id="lang" type="button">العربية</button><a class="btn sm soft hide-s" href="app.html" data-t="signin">Sign in</a><a class="ctapill" href="#pricing" aria-label="See pricing"><span class="dot"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="#fff" stroke-width="2"><path d="M12 3 21 12 12 21 3 12z"/><circle cx="12" cy="12" r="2.2" fill="#fff" stroke="none"/></svg></span><span data-t="get">Get Wasla</span></a></div>
 </div></div></header>
 
 <main id="top">
@@ -467,7 +469,11 @@ html[dir=rtl] .wp{right:auto;left:clamp(20px,5vw,70px)}
 </div></div></footer>
 
 <script type="module">
-import { sb, cardLink, waLink, appLink } from "./js/lib.js?v=17";
+// Link helpers kept here so the homepage doesn't download the database library until someone sends the order form.
+const PRETTY = !/github\.io$|claudeusercontent|localhost/.test(location.hostname), BASE = new URL(".", document.baseURI).href;
+const cardLink = (slug) => PRETTY ? `${BASE}c/${slug}` : `${BASE}c.html?s=${slug}`;
+const appLink = (hash = "") => (PRETTY ? `${BASE}app` : `${BASE}app.html`) + hash;
+const waLink = (num, text = "") => `https://wa.me/${String(num).replace(/\D/g, "")}${text ? "?text=" + encodeURIComponent(text) : ""}`;
 
 // ---- Edit prices and sales contact here ----
 const SALES_WHATSAPP = "971585848149";
@@ -645,6 +651,7 @@ form.addEventListener("submit", async (e) => {
   e.preventDefault(); const fd = Object.fromEntries(new FormData(form));
   if (!fd.name.trim() || !(fd.email.trim() || fd.phone.trim())) { $("oErr").hidden = false; return; }
   $("oErr").hidden = true; const btn = form.querySelector("button[type=submit]"); btn.disabled = true;
+  const { sb } = await import("./js/lib.js?v=17");
   const { error } = await sb.rpc("submit_inquiry", { p: { kind: "order", plan: fd.plan, billing: fd.plan === "nfc" ? "" : fd.billing, seats: +fd.seats || 1, nfc_qty: +fd.nfc_qty || 0,
     name: fd.name.trim(), company: fd.company.trim(), email: fd.email.trim(), phone: fd.phone.trim(), message: fd.message.trim(), lang } });
   btn.disabled = false; if (error) { alert(t("err")); return; }
