@@ -3,6 +3,11 @@ import { cardLink, joinLink, appLink, BASE, sb, FN, photoUrl, h, $, $$, toast, w
 import { SUPABASE_ANON_KEY, SUPABASE_URL } from "./config.js?v=16";
 import { FIELDS, FIELD, GROUPS, icon as fIcon, linkHref } from "./fields.js?v=1";
 
+// Bot check on sign-in, sign-up and password reset (Cloudflare Turnstile, free).
+// Empty = off. To turn on: paste the Turnstile site key here, then switch on
+// "CAPTCHA protection" (Turnstile + secret key) in Supabase → Authentication → Attack Protection.
+const TURNSTILE_SITEKEY = "";
+
 const S = { user: null, org: null, role: "member", card: null, settings: null, events: [], fx: {} };
 const isAdmin = () => S.role === "owner" || S.role === "admin";
 const cardUrl = (slug = S.card?.slug) => cardLink(slug);
@@ -45,7 +50,7 @@ function upgrade(need) {
     h("a", { class: "btn dark", href: `https://waslacard.com/?plan=${plan}#order`, target: "_blank", rel: "noopener" }, `Upgrade to ${name}`),
     h("a", { class: "btn soft", href: "https://waslacard.com/#pricing", target: "_blank", rel: "noopener" }, "Compare plans")));
 }
-const errMsg = (e) => { if (e?.code === "weak_password" || /password should/i.test(e?.message || "")) return "Use at least 8 characters with letters and numbers."; const m = /^upgrade_required:(\w+)/.exec(e?.message || ""); if (m) { upgrade(m[1]); return `That needs the ${PLAN_NAME[(NEED[m[1]] || NEED.cards)[0]]} plan.`; } return ({ slug_taken: "That link is taken — try another.", invite_invalid: "This invite link has expired or was already used.", no_seats: "This team has no free seats. Ask the owner to add one.", "not signed in": "Please sign in again." }[e?.message] || e?.message || "Something went wrong."); };
+const errMsg = (e) => { if (e?.code === "weak_password" || /password should/i.test(e?.message || "")) return "Use at least 8 characters with letters and numbers."; const m = /^upgrade_required:(\w+)/.exec(e?.message || ""); if (m) { upgrade(m[1]); return `That needs the ${PLAN_NAME[(NEED[m[1]] || NEED.cards)[0]]} plan.`; } return ({ slug_taken: "That link is taken — try another.", invite_invalid: "This invite link has expired or was already used.", no_seats: "This team has no free seats. Ask the owner to add one.", "not signed in": "Please sign in again." }[e?.message] || (/captcha/i.test(e?.message || "") ? "The security check didn't pass. Please try again." : "") || (/rate limit|too many/i.test(e?.message || "") ? "Too many attempts. Please wait a few minutes and try again." : "") || e?.message || "Something went wrong."); };
 
 // In-app links ("#leads") must switch views, not follow the page's <base> to the landing page.
 document.addEventListener("click", (e) => {
@@ -98,6 +103,22 @@ async function checkFunctions() {
 }
 
 // ---------------------------------------------------------------- auth
+let tsWidget = null, tsToken = "";
+const loadTurnstile = () => window.turnstile ? Promise.resolve() : new Promise((ok, no) => {
+  const s = document.createElement("script"); s.src = "https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit"; s.async = true; s.onload = ok; s.onerror = no; document.head.append(s);
+});
+function captchaBox() {
+  if (!TURNSTILE_SITEKEY) return null;
+  const box = h("div", { class: "captcha" }); tsToken = "";
+  loadTurnstile().then(() => { tsWidget = turnstile.render(box, { sitekey: TURNSTILE_SITEKEY, appearance: "interaction-only", callback: (t) => { tsToken = t; }, "expired-callback": () => { tsToken = ""; }, "error-callback": () => { tsToken = ""; } }); }).catch(() => {});
+  return box;
+}
+async function captchaToken() {
+  if (!TURNSTILE_SITEKEY) return undefined;
+  for (let i = 0; i < 40 && !tsToken; i++) await new Promise((r) => setTimeout(r, 250));
+  const t = tsToken; tsToken = ""; try { turnstile.reset(tsWidget); } catch {}
+  return t || undefined;
+}
 const QS = new URLSearchParams(location.search);
 const PREFILL = { name: QS.get("name") || "", email: QS.get("email") || "", phone: QS.get("phone") || "", company: QS.get("company") || "", ref: QS.get("ref") || "" };
 if (PREFILL.ref) try { localStorage.setItem("wl-ref", PREFILL.ref); } catch {}
@@ -107,18 +128,21 @@ function authView(mode = joinCode || location.hash === "#signup" || QS.has("sign
   const pass = h("input", { type: "password", autocomplete: mode === "up" ? "new-password" : "current-password", required: true, minlength: 8, placeholder: mode === "up" ? "8+ characters, letters and numbers" : "Your password" });
   const btn = h("button", { class: "btn dark", type: "submit" }, mode === "up" ? "Create account" : "Sign in");
   const f = h("form", { class: "form" },
-    h("label", { class: "f" }, "Work email", email), h("label", { class: "f" }, "Password", pass), err, btn,
+    h("label", { class: "f" }, "Work email", email), h("label", { class: "f" }, "Password", pass), captchaBox(), err, btn,
     mode === "in" ? h("button", { type: "button", class: "small muted", onclick: forgot }, "Forgot password?") : null);
   async function forgot() {
     if (!email.value) { err.hidden = false; err.textContent = "Type your email first."; return; }
-    await sb.auth.resetPasswordForEmail(email.value, { redirectTo: appLink() }); toast("Check your email for a reset link.");
+    const { error } = await sb.auth.resetPasswordForEmail(email.value, { redirectTo: appLink(), captchaToken: await captchaToken() });
+    if (error) { err.hidden = false; err.textContent = errMsg(error); return; }
+    toast("Check your email for a reset link.");
   }
   f.onsubmit = async (e) => {
     e.preventDefault(); err.hidden = true; btn.disabled = true;
-    const r = mode === "up" ? await sb.auth.signUp({ email: email.value, password: pass.value, options: { emailRedirectTo: joinCode ? joinLink(joinCode) : appLink(), data: { full_name: PREFILL.name || undefined, company: PREFILL.company || undefined, phone: PREFILL.phone || undefined, ref: (() => { try { return localStorage.getItem("wl-ref") || undefined; } catch { return undefined; } })() } } })
-                            : await sb.auth.signInWithPassword({ email: email.value, password: pass.value });
+    const captcha = await captchaToken();
+    const r = mode === "up" ? await sb.auth.signUp({ email: email.value, password: pass.value, options: { captchaToken: captcha, emailRedirectTo: joinCode ? joinLink(joinCode) : appLink(), data: { full_name: PREFILL.name || undefined, company: PREFILL.company || undefined, phone: PREFILL.phone || undefined, ref: (() => { try { return localStorage.getItem("wl-ref") || undefined; } catch { return undefined; } })() } } })
+                            : await sb.auth.signInWithPassword({ email: email.value, password: pass.value, options: { captchaToken: captcha } });
     btn.disabled = false;
-    if (r.error) { err.hidden = false; err.textContent = r.error.message; return; }
+    if (r.error) { err.hidden = false; err.textContent = errMsg(r.error); return; }
     if (mode === "up" && !r.data.session) app().replaceChildren(h("div", { class: "auth" }, h("div", { class: "panel" }, h("h2", {}, "Check your inbox"), h("p", { class: "muted" }, `We sent a confirmation link to ${email.value}. Open it on this device to continue.`))));
   };
   const eye = h("button", { type: "button", class: "eye", "aria-label": "Show password", onclick: () => { const show = pass.type === "password"; pass.type = show ? "text" : "password"; eye.setAttribute("aria-label", show ? "Hide password" : "Show password"); eye.classList.toggle("on", show); },
