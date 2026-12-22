@@ -6,7 +6,7 @@ import { FIELDS, FIELD, GROUPS, icon as fIcon, linkHref } from "./fields.js?v=1"
 // Bot check on sign-in, sign-up and password reset (Cloudflare Turnstile, free).
 // Empty = off. To turn on: paste the Turnstile site key here, then switch on
 // "CAPTCHA protection" (Turnstile + secret key) in Supabase → Authentication → Attack Protection.
-const TURNSTILE_SITEKEY = "";
+const TURNSTILE_SITEKEY = "0x4AAAAAAG8yr0hnBYWoNWKu";
 
 const S = { user: null, org: null, role: "member", card: null, settings: null, events: [], fx: {} };
 const isAdmin = () => S.role === "owner" || S.role === "admin";
