@@ -128,7 +128,7 @@ function authView(mode = joinCode || location.hash === "#signup" || QS.has("sign
   const pass = h("input", { type: "password", autocomplete: mode === "up" ? "new-password" : "current-password", required: true, minlength: 8, placeholder: mode === "up" ? "8+ characters, letters and numbers" : "Your password" });
   const btn = h("button", { class: "btn dark", type: "submit" }, mode === "up" ? "Create account" : "Sign in");
   const f = h("form", { class: "form" },
-    h("label", { class: "f" }, "Work email", email), h("label", { class: "f" }, "Password", pass), captchaBox(), err, btn,
+    h("label", { class: "f" }, "Work email", email), h("label", { class: "f" }, "Password", pass), err, btn,
     mode === "in" ? h("button", { type: "button", class: "small muted", onclick: forgot }, "Forgot password?") : null);
   async function forgot() {
     if (!email.value) { err.hidden = false; err.textContent = "Type your email first."; return; }
@@ -167,7 +167,7 @@ function authView(mode = joinCode || location.hash === "#signup" || QS.has("sign
   f.replaceChildren(
     h("label", { class: "f" }, "Your email", email),
     h("label", { class: "f" }, h("span", { class: "row", style: { justifyContent: "space-between" } }, mode === "up" ? "Create password" : "Password", mode === "in" ? h("button", { type: "button", class: "linkbtn", onclick: forgot }, "Forgot password?") : null), h("div", { class: "pw" }, pass, eye)),
-    err, btn, social);
+    captchaBox(), err, btn, social);
   const title = joinCode ? "Join your team" : mode === "up" ? "Create an account" : "Welcome back";
   const sub = joinCode ? "Create your account to get your team card." : mode === "up" ? "Get your free digital business card — share it with a tap, scan paper cards and follow up on WhatsApp." : "Sign in to your cards, contacts and follow-ups.";
   app().replaceChildren(h("div", { class: "auth2" }, h("div", { class: "authcard" },
